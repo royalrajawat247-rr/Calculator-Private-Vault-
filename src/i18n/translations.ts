@@ -65,6 +65,8 @@ export interface TranslationDict {
     selectAll: string;
     clearSelection: string;
     exportSelected: string;
+    moveToTrashSelected: string;
+    permDeleteSelected: string;
     deleteSelected: string;
     bulkExportedToast: (n: number) => string;
     confirmBulkDeleteTitle: (n: number) => string;
@@ -210,6 +212,12 @@ export interface TranslationDict {
     shareCardDesc: string;
     shareWhatsappBtn: string;
     shareMessageText: string;
+    installCardTitle: string;
+    installCardDesc: string;
+    installCardBtn: string;
+    installAcceptedToast: string;
+    installAlreadyToast: string;
+    installBrowserHintToast: string;
     moreAppsTitle: string;
     moreAppsSubtitle: string;
     openAppBtn: string;
@@ -322,6 +330,8 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       selectAll: 'Select All',
       clearSelection: 'Clear',
       exportSelected: 'Export',
+      moveToTrashSelected: 'Trash',
+      permDeleteSelected: 'Delete Forever',
       deleteSelected: 'Delete',
       bulkExportedToast: (n) => `Exported ${n} ${n === 1 ? 'item' : 'items'}`,
       confirmBulkDeleteTitle: (n) => `Delete ${n} Selected ${n === 1 ? 'Item' : 'Items'}?`,
@@ -479,6 +489,13 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       shareWhatsappBtn: 'Share on WhatsApp',
       shareMessageText:
         'Check out Royal Vault — a 100% offline, AES-256 encrypted Calculator Vault to hide photos, videos, PDFs, and secret notes privately on your phone: https://calculator-royal-vault.web.app',
+      installCardTitle: 'Install Royal Vault App',
+      installCardDesc: '1-Tap offline home screen installation',
+      installCardBtn: 'Install',
+      installAcceptedToast: 'Installing Royal Vault App to your home screen',
+      installAlreadyToast: 'Royal Vault App is already installed on this device',
+      installBrowserHintToast:
+        'Open your browser menu (⋮) and tap "Install App" or "Add to Home Screen"',
       moreAppsTitle: 'More Apps by RR Tech Labs',
       moreAppsSubtitle: '100% offline, privacy-first utility apps',
       openAppBtn: 'Open App',
@@ -605,6 +622,8 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       selectAll: 'सभी चुनें',
       clearSelection: 'साफ़ करें',
       exportSelected: 'निर्यात',
+      moveToTrashSelected: 'ट्रैश',
+      permDeleteSelected: 'स्थायी हटाएं',
       deleteSelected: 'हटाएं',
       bulkExportedToast: (n) => `${n} फ़ाइलें निर्यात की गईं`,
       confirmBulkDeleteTitle: (n) => `चयनित ${n} फ़ाइलें हटाएं?`,
@@ -761,6 +780,13 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       shareWhatsappBtn: 'WhatsApp पर शेयर करें',
       shareMessageText:
         'रॉयल वॉल्ट देखें — फ़ोटो, वीडियो, PDF और गुप्त नोट्स को ऑफ़लाइन AES-256 सुरक्षा में छुपाने वाला कैलकुलेटर वॉल्ट ऐप: https://calculator-royal-vault.web.app',
+      installCardTitle: 'Install Royal Vault App',
+      installCardDesc: '1-Tap offline home screen installation',
+      installCardBtn: 'Install',
+      installAcceptedToast: 'रॉयल वॉल्ट ऐप आपके होम स्क्रीन पर इंस्टॉल हो रहा है',
+      installAlreadyToast: 'रॉयल वॉल्ट ऐप पहले से इस डिवाइस पर इंस्टॉल है',
+      installBrowserHintToast:
+        'ब्राउज़र मेनू (⋮) खोलें और "Install App" या "Add to Home Screen" चुनें',
       moreAppsTitle: 'RR Tech Labs के अन्य ऐप्स',
       moreAppsSubtitle: '100% ऑफ़लाइन और गोपनीयता-केंद्रित ऐप्स',
       openAppBtn: 'ऐप खोलें',

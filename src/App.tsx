@@ -519,7 +519,7 @@ export function App() {
 
       {/* Smoothly Scrollable Workspace Above Fixed Bottom Nav */}
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        <div className="mx-auto flex min-h-full w-full max-w-4xl gap-3.5 px-2 sm:px-4 pt-1 pb-13 lg:pb-4">
+        <div className="mx-auto flex min-h-full w-full max-w-4xl gap-3 px-2 sm:px-4 pt-1 pb-12 lg:pb-3">
         {/* Desktop Navigation Rail */}
         <aside className="hidden lg:flex lg:w-48 lg:shrink-0 lg:flex-col lg:justify-between">
           <nav aria-label="Vault navigation" className="space-y-1">
@@ -588,7 +588,7 @@ export function App() {
             )}
 
             {activeTab === 'notes' && (
-              <div className="flex flex-1 flex-col justify-between gap-3">
+              <div className="flex flex-1 flex-col justify-between gap-2">
                 <NotesTab
                   notes={notes}
                   isLoading={isLoadingVault}

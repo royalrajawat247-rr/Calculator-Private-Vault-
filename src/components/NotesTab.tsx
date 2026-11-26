@@ -286,7 +286,7 @@ export const NotesTab: React.FC<NotesTabProps> = ({
           </button>
         </div>
 
-        <div className="mt-1.5 flex flex-wrap items-center justify-between gap-1 pt-1.5 border-t border-slate-100 dark:border-[#1E2740]">
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-1 pt-1 border-t border-slate-100 dark:border-[#1E2740]">
           {/* Slim Modern AES-256 Counter Chip */}
           <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 dark:bg-blue-500/15 border border-blue-200/80 dark:border-blue-500/30 px-1.5 py-0.5 font-mono tabular-nums text-[9px] font-semibold text-blue-700 dark:text-blue-300">
             <FileLock2 className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
@@ -367,11 +367,11 @@ export const NotesTab: React.FC<NotesTabProps> = ({
 
       {/* Shimmer Skeleton Loader OR Empty State OR Note Cards */}
       {isLoading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-1 sm:gap-1.5">
           {Array.from({ length: 4 }).map((_, idx) => (
             <div
               key={idx}
-              className="rounded-xl border border-slate-200/80 dark:border-[#24304D]/80 bg-white/82 dark:bg-[#0F1626]/78 p-2 animate-pulse space-y-1.5"
+              className="rounded-xl border border-slate-200/80 dark:border-[#24304D]/80 bg-white/82 dark:bg-[#0F1626]/78 p-2 animate-pulse space-y-1"
             >
               <div className="h-3.5 bg-slate-200 dark:bg-[#1A2238] rounded w-3/4" />
               <div className="h-2.5 bg-slate-200 dark:bg-[#1A2238] rounded w-1/2" />
@@ -380,7 +380,7 @@ export const NotesTab: React.FC<NotesTabProps> = ({
           ))}
         </div>
       ) : filteredNotes.length === 0 ? (
-        <div className="rounded-xl border border-slate-200/80 dark:border-[#24304D]/80 bg-white/82 dark:bg-[#0F1626]/78 backdrop-blur-md p-2 shadow-2xs space-y-1.5">
+        <div className="rounded-xl border border-slate-200/80 dark:border-[#24304D]/80 bg-white/82 dark:bg-[#0F1626]/78 backdrop-blur-md p-2 shadow-2xs space-y-1">
           <div className="flex items-center gap-2">
             <div className="flex h-6.5 w-6.5 shrink-0 items-center justify-center rounded-md bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400">
               <FileLock2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -437,11 +437,11 @@ export const NotesTab: React.FC<NotesTabProps> = ({
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-1 sm:gap-1.5">
           {filteredNotes.map((note) => (
             <div
               key={note.id}
-              className="flex flex-col justify-between rounded-xl border border-slate-200/80 dark:border-[#24304D]/80 bg-white/82 dark:bg-[#0F1626]/78 backdrop-blur-md p-2 shadow-2xs transition-colors hover:border-blue-300 dark:hover:border-blue-500/40"
+              className="flex flex-col justify-between rounded-xl border border-slate-200/80 dark:border-[#24304D]/80 bg-white/82 dark:bg-[#0F1626]/78 backdrop-blur-md p-1.5 sm:p-2 shadow-2xs transition-colors hover:border-blue-300 dark:hover:border-blue-500/40"
             >
               <button
                 type="button"
@@ -451,7 +451,7 @@ export const NotesTab: React.FC<NotesTabProps> = ({
                 }}
                 className="w-full text-left focus-visible:outline-2 focus-visible:outline-blue-600 rounded-md cursor-pointer"
               >
-                <div className="flex items-start justify-between gap-2">
+                <div className="flex items-start justify-between gap-1.5">
                   <div className="flex items-center gap-1.5 min-w-0">
                     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-blue-50 dark:bg-[#1A2238] text-blue-600 dark:text-blue-400">
                       {note.kind === 'diary' ? (
@@ -461,10 +461,10 @@ export const NotesTab: React.FC<NotesTabProps> = ({
                       )}
                     </span>
                     <div className="min-w-0">
-                      <h3 className="truncate text-[11px] font-bold text-slate-900 dark:text-[#EAF0FF]">
+                      <h3 className="truncate text-[11px] font-bold text-slate-900 dark:text-[#EAF0FF] leading-tight">
                         {note.title || t.notes.untitled}
                       </h3>
-                      <p className="mt-0.5 text-[9px] text-slate-500 dark:text-[#94A3B8] font-mono tabular-nums">
+                      <p className="mt-0.5 text-[9px] text-slate-500 dark:text-[#94A3B8] font-mono tabular-nums leading-tight">
                         {note.kind === 'diary' ? t.notes.kindDiary : t.notes.kindNote} ·{' '}
                         {note.kind === 'diary'
                           ? note.entryDate
@@ -476,13 +476,13 @@ export const NotesTab: React.FC<NotesTabProps> = ({
                 </div>
 
                 {note.body && (
-                  <p className="mt-1 line-clamp-2 text-[10px] leading-snug text-slate-600 dark:text-[#CBD5E1]">
+                  <p className="mt-0.5 line-clamp-2 text-[10px] leading-snug text-slate-600 dark:text-[#CBD5E1]">
                     {note.body}
                   </p>
                 )}
 
                 {note.tags && note.tags.length > 0 && (
-                  <div className="mt-1 flex flex-wrap items-center gap-1 text-[9px] font-semibold text-blue-600 dark:text-blue-400">
+                  <div className="mt-0.5 flex flex-wrap items-center gap-1 text-[9px] font-semibold text-blue-600 dark:text-blue-400">
                     {note.tags.map((tag) => (
                       <span key={tag}>#{getTagDisplayLabel(tag)}</span>
                     ))}
@@ -490,7 +490,7 @@ export const NotesTab: React.FC<NotesTabProps> = ({
                 )}
               </button>
 
-              <div className="mt-1 flex items-center justify-end border-t border-slate-100 dark:border-[#1E2740] pt-0.5">
+              <div className="mt-0.5 flex items-center justify-end border-t border-slate-100 dark:border-[#1E2740] pt-0.5">
                 <button
                   type="button"
                   onClick={() => setDeleteTarget(note)}
@@ -516,15 +516,15 @@ export const NotesTab: React.FC<NotesTabProps> = ({
         >
           <form
             onSubmit={(e) => void handleSave(e)}
-            className="flex max-h-[90dvh] w-full max-w-lg flex-col rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-[#242E49] bg-white dark:bg-[#121829] p-4 shadow-2xl"
+            className="flex max-h-[90dvh] w-full max-w-lg flex-col rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-[#242E49] bg-white dark:bg-[#121829] p-3 sm:p-3.5 shadow-2xl"
           >
-            <div className="mx-auto mb-2.5 h-1 w-10 rounded-full bg-slate-200 dark:bg-[#2B3757] sm:hidden" />
+            <div className="mx-auto mb-1.5 h-1 w-10 rounded-full bg-slate-200 dark:bg-[#2B3757] sm:hidden" />
 
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 <h3
                   id="note-editor-title"
-                  className="text-sm font-bold text-slate-900 dark:text-[#EAF0FF] truncate"
+                  className="text-xs sm:text-sm font-bold text-slate-900 dark:text-[#EAF0FF] truncate"
                 >
                   {editingNote ? t.notes.editorEditTitle : t.notes.editorCreateTitle}
                 </h3>
@@ -552,15 +552,15 @@ export const NotesTab: React.FC<NotesTabProps> = ({
               <button
                 type="button"
                 onClick={() => setEditorOpen(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 dark:text-[#94A3B8] hover:bg-slate-100 dark:hover:bg-[#1A2238] cursor-pointer"
+                className="flex h-7.5 w-7.5 items-center justify-center rounded-lg text-slate-500 dark:text-[#94A3B8] hover:bg-slate-100 dark:hover:bg-[#1A2238] cursor-pointer"
                 aria-label={t.common.close}
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="mt-3 flex-1 space-y-3 overflow-y-auto pr-0.5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div className="mt-2 flex-1 space-y-2 overflow-y-auto pr-0.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div>
                   <label className="block text-xs font-medium text-slate-600 dark:text-[#94A3B8] mb-1">
                     {t.notes.typeLabel}
@@ -605,10 +605,10 @@ export const NotesTab: React.FC<NotesTabProps> = ({
 
               {/* Tags Selector */}
               <div>
-                <label className="block text-xs font-medium text-slate-600 dark:text-[#94A3B8] mb-1.5">
+                <label className="block text-xs font-medium text-slate-600 dark:text-[#94A3B8] mb-1">
                   {t.notes.tagsLabel}
                 </label>
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-1">
                   {PRESET_TAGS.map((preset) => {
                     const selected = tags.includes(preset);
                     return (
@@ -616,7 +616,7 @@ export const NotesTab: React.FC<NotesTabProps> = ({
                         key={preset}
                         type="button"
                         onClick={() => toggleEditorTag(preset)}
-                        className={`h-7 rounded-full px-2.5 text-[11px] font-semibold transition-colors cursor-pointer ${
+                        className={`h-6 rounded-full px-2 text-[10px] font-semibold transition-colors cursor-pointer ${
                           selected
                             ? 'bg-blue-600 text-white'
                             : 'border border-slate-200 dark:border-[#242E49] bg-slate-50 dark:bg-[#1A2238] text-slate-600 dark:text-[#CBD5E1]'
@@ -633,15 +633,15 @@ export const NotesTab: React.FC<NotesTabProps> = ({
                         key={custom}
                         type="button"
                         onClick={() => toggleEditorTag(custom)}
-                        className="inline-flex h-7 items-center gap-1 rounded-full bg-blue-600 px-2.5 text-[11px] font-semibold text-white cursor-pointer"
+                        className="inline-flex h-6 items-center gap-1 rounded-full bg-blue-600 px-2 text-[10px] font-semibold text-white cursor-pointer"
                       >
                         <span>#{custom}</span>
-                        <X className="h-3 w-3" aria-hidden="true" />
+                        <X className="h-2.5 w-2.5" aria-hidden="true" />
                       </button>
                     ))}
                 </div>
 
-                <div className="mt-2 flex items-center gap-1.5">
+                <div className="mt-1.5 flex items-center gap-1">
                   <input
                     type="text"
                     value={customTagInput}
@@ -693,7 +693,7 @@ export const NotesTab: React.FC<NotesTabProps> = ({
               </div>
             </div>
 
-            <div className="mt-4 flex items-center gap-2 pt-2.5 border-t border-slate-100 dark:border-[#1E2740]">
+            <div className="mt-2.5 flex items-center gap-1.5 pt-2 border-t border-slate-100 dark:border-[#1E2740]">
               {editingNote && (
                 <button
                   type="button"

@@ -83,6 +83,7 @@ export const GalleryTab: React.FC<GalleryTabProps> = ({
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
+  const [bulkPermDeleteOpen, setBulkPermDeleteOpen] = useState(false);
   const [clearTrashOpen, setClearTrashOpen] = useState(false);
 
   const displayedSource = folder === 'trash' ? trashedItems : items;
@@ -145,6 +146,7 @@ export const GalleryTab: React.FC<GalleryTabProps> = ({
     setSelectionMode(false);
     setSelectedIds(new Set());
     setBulkDeleteOpen(false);
+    setBulkPermDeleteOpen(false);
   };
 
   const switchFolder = (nextFolder: GalleryFolder) => {
@@ -338,6 +340,14 @@ export const GalleryTab: React.FC<GalleryTabProps> = ({
     }
   };
 
+  const handleConfirmBulkPermDelete = async () => {
+    const ids = Array.from(selectedIds);
+    if (ids.length === 0) return;
+    await onPermanentDeleteMany(ids);
+    exitSelectionMode();
+    onNotify(t.gallery.bulkDeletedToast(ids.length));
+  };
+
   const handleBulkRestore = async () => {
     const ids = Array.from(selectedIds);
     if (ids.length === 0) return;
@@ -424,7 +434,7 @@ export const GalleryTab: React.FC<GalleryTabProps> = ({
         </div>
 
         {/* Folder Toggle (Library vs Recently Deleted) + Storage, Sort & Select */}
-        <div className="mt-1.5 flex flex-wrap items-center justify-between gap-1 pt-1.5 border-t border-slate-100 dark:border-[#1E2740]">
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-1 pt-1 border-t border-slate-100 dark:border-[#1E2740]">
           <div className="inline-flex items-center gap-0.5 rounded-md border border-slate-200 dark:border-[#242E49] bg-slate-100 dark:bg-[#0A0E1A] p-0.5">
             <button
               type="button"
@@ -550,38 +560,59 @@ export const GalleryTab: React.FC<GalleryTabProps> = ({
             </button>
           </div>
 
-          <div className="flex items-center gap-1">
+          <div className="flex flex-wrap items-center gap-1">
             {folder === 'trash' ? (
-              <button
-                type="button"
-                disabled={selectedIds.size === 0}
-                onClick={() => void handleBulkRestore()}
-                className="inline-flex h-6 items-center gap-1 rounded-md bg-emerald-600 px-2 text-[10px] font-semibold text-white hover:bg-emerald-700 disabled:opacity-40 whitespace-nowrap cursor-pointer"
-              >
-                <RotateCcw className="h-2.5 w-2.5" aria-hidden="true" />
-                <span>{t.gallery.restoreSelectedBtn}</span>
-              </button>
+              <>
+                <button
+                  type="button"
+                  disabled={selectedIds.size === 0}
+                  onClick={() => void handleBulkRestore()}
+                  className="inline-flex h-6 items-center gap-1 rounded-md bg-emerald-600 px-2 text-[10px] font-semibold text-white hover:bg-emerald-700 disabled:opacity-40 whitespace-nowrap cursor-pointer"
+                >
+                  <RotateCcw className="h-2.5 w-2.5" aria-hidden="true" />
+                  <span>{t.gallery.restoreSelectedBtn}</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={selectedIds.size === 0}
+                  onClick={() => setBulkDeleteOpen(true)}
+                  className="inline-flex h-6 items-center gap-1 rounded-md bg-red-600 px-2 text-[10px] font-semibold text-white hover:bg-red-700 disabled:opacity-40 whitespace-nowrap cursor-pointer"
+                >
+                  <Trash2 className="h-2.5 w-2.5" aria-hidden="true" />
+                  <span>{t.gallery.deleteSelected}</span>
+                </button>
+              </>
             ) : (
-              <button
-                type="button"
-                disabled={selectedIds.size === 0}
-                onClick={handleBulkExport}
-                className="inline-flex h-6 items-center gap-1 rounded-md bg-amber-500 px-2 text-[10px] font-semibold text-slate-950 hover:bg-amber-600 disabled:opacity-40 whitespace-nowrap cursor-pointer"
-              >
-                <Download className="h-2.5 w-2.5" aria-hidden="true" />
-                <span>{t.gallery.exportSelected}</span>
-              </button>
+              <>
+                <button
+                  type="button"
+                  disabled={selectedIds.size === 0}
+                  onClick={handleBulkExport}
+                  className="inline-flex h-6 items-center gap-1 rounded-md bg-amber-500 px-2 text-[10px] font-semibold text-slate-950 hover:bg-amber-600 disabled:opacity-40 whitespace-nowrap cursor-pointer"
+                >
+                  <Download className="h-2.5 w-2.5" aria-hidden="true" />
+                  <span>{t.gallery.exportSelected}</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={selectedIds.size === 0}
+                  onClick={() => setBulkDeleteOpen(true)}
+                  className="inline-flex h-6 items-center gap-1 rounded-md bg-orange-600 px-2 text-[10px] font-semibold text-white hover:bg-orange-700 disabled:opacity-40 whitespace-nowrap cursor-pointer"
+                >
+                  <Trash2 className="h-2.5 w-2.5" aria-hidden="true" />
+                  <span>{t.gallery.moveToTrashSelected}</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={selectedIds.size === 0}
+                  onClick={() => setBulkPermDeleteOpen(true)}
+                  className="inline-flex h-6 items-center gap-1 rounded-md bg-red-600 px-2 text-[10px] font-semibold text-white hover:bg-red-700 disabled:opacity-40 whitespace-nowrap cursor-pointer"
+                >
+                  <Trash2 className="h-2.5 w-2.5" aria-hidden="true" />
+                  <span>{t.gallery.permDeleteSelected}</span>
+                </button>
+              </>
             )}
-
-            <button
-              type="button"
-              disabled={selectedIds.size === 0}
-              onClick={() => setBulkDeleteOpen(true)}
-              className="inline-flex h-6 items-center gap-1 rounded-md bg-red-600 px-2 text-[10px] font-semibold text-white hover:bg-red-700 disabled:opacity-40 whitespace-nowrap cursor-pointer"
-            >
-              <Trash2 className="h-2.5 w-2.5" aria-hidden="true" />
-              <span>{t.gallery.deleteSelected}</span>
-            </button>
 
             <button
               type="button"
@@ -621,7 +652,7 @@ export const GalleryTab: React.FC<GalleryTabProps> = ({
             </div>
           </div>
         ) : (
-          <div className="rounded-xl border border-slate-200/80 dark:border-[#24304D]/80 bg-white/82 dark:bg-[#0F1626]/78 backdrop-blur-md p-2 shadow-2xs space-y-1.5">
+          <div className="rounded-xl border border-slate-200/80 dark:border-[#24304D]/80 bg-white/82 dark:bg-[#0F1626]/78 backdrop-blur-md p-2 shadow-2xs space-y-1">
             <div className="flex items-center justify-between gap-2 px-0.5">
               <div className="min-w-0">
                 <h3 className="text-[11px] font-bold text-slate-900 dark:text-[#EAF0FF]">
@@ -637,11 +668,11 @@ export const GalleryTab: React.FC<GalleryTabProps> = ({
             </div>
 
             {/* Crisp 2-Column Native Action Grid */}
-            <div className="grid grid-cols-2 gap-1.5">
+            <div className="grid grid-cols-2 gap-1 sm:gap-1.5">
               <button
                 type="button"
                 onClick={() => handleOpenPicker('image/*')}
-                className="flex items-center gap-2 rounded-lg border border-amber-200/75 dark:border-amber-500/25 bg-amber-50/75 dark:bg-amber-500/10 p-1.5 text-left transition-all hover:bg-amber-100/75 dark:hover:bg-amber-500/18 active:scale-[0.97] cursor-pointer"
+                className="flex items-center gap-1.5 rounded-lg border border-amber-200/75 dark:border-amber-500/25 bg-amber-50/75 dark:bg-amber-500/10 p-1.5 text-left transition-all hover:bg-amber-100/75 dark:hover:bg-amber-500/18 active:scale-[0.97] cursor-pointer"
               >
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-amber-400/25 dark:bg-amber-400/20 text-amber-700 dark:text-amber-300">
                   <ImageIcon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -745,14 +776,14 @@ export const GalleryTab: React.FC<GalleryTabProps> = ({
                   aria-pressed={selectionMode ? isSelected : undefined}
                 >
                   {media.kind === 'pdf' ? (
-                    <div className="flex h-full w-full flex-col items-center justify-center bg-amber-50/70 dark:bg-[#161F33] p-2 text-center">
-                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300">
-                        <FileText className="h-4.5 w-4.5" aria-hidden="true" />
+                    <div className="flex h-full w-full flex-col items-center justify-center bg-amber-50/70 dark:bg-[#161F33] p-1.5 text-center">
+                      <span className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300">
+                        <FileText className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
                       </span>
-                      <span className="mt-1.5 line-clamp-2 text-[10px] font-semibold text-slate-700 dark:text-[#CBD5E1] leading-tight break-all">
+                      <span className="mt-1 line-clamp-2 text-[9.5px] font-semibold text-slate-700 dark:text-[#CBD5E1] leading-tight break-all">
                         {media.name}
                       </span>
-                      <span className="mt-1 rounded bg-amber-500/20 px-1.5 py-0.5 text-[9px] font-bold text-amber-800 dark:text-amber-300">
+                      <span className="mt-0.5 rounded bg-amber-500/20 px-1 py-0.5 text-[8.5px] font-bold text-amber-800 dark:text-amber-300 leading-none">
                         {t.gallery.pdfBadge}
                       </span>
                     </div>
@@ -821,10 +852,10 @@ export const GalleryTab: React.FC<GalleryTabProps> = ({
             aria-label={activeItem.name}
           >
             {/* Top Overlay Bar */}
-            <div className="flex items-center justify-between gap-2.5 border-b border-white/10 bg-black/45 px-3.5 sm:px-5 py-2.5 pt-safe">
+            <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-black/45 px-2.5 sm:px-4 py-1.5 sm:py-2 pt-safe">
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-white">{activeItem.name}</p>
-                <p className="mt-0.5 font-mono tabular-nums text-[11px] text-slate-400">
+                <p className="truncate text-xs sm:text-sm font-semibold text-white">{activeItem.name}</p>
+                <p className="mt-0.5 font-mono tabular-nums text-[10px] sm:text-[11px] text-slate-400">
                   {activeIndex >= 0 ? `${activeIndex + 1} / ${sortedItems.length} · ` : ''}
                   {activeItem.kind === 'pdf'
                     ? t.gallery.pdfBadge
@@ -836,7 +867,7 @@ export const GalleryTab: React.FC<GalleryTabProps> = ({
                 </p>
               </div>
 
-              <div className="flex items-center gap-1.5 shrink-0">
+              <div className="flex items-center gap-1 shrink-0">
                 {activeItem.kind === 'image' && (
                   <button
                     type="button"
@@ -844,7 +875,7 @@ export const GalleryTab: React.FC<GalleryTabProps> = ({
                       triggerHaptic(10);
                       setIsZoomed((z) => !z);
                     }}
-                    className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 text-white hover:bg-white/20 active:scale-95 cursor-pointer"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-white hover:bg-white/20 active:scale-95 cursor-pointer"
                     aria-label={isZoomed ? t.gallery.zoomOut : t.gallery.zoomIn}
                     title={isZoomed ? t.gallery.zoomOut : t.gallery.zoomIn}
                   >
@@ -855,7 +886,7 @@ export const GalleryTab: React.FC<GalleryTabProps> = ({
                 <button
                   type="button"
                   onClick={closeLightbox}
-                  className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 text-white hover:bg-white/20 active:scale-95 cursor-pointer"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-white hover:bg-white/20 active:scale-95 cursor-pointer"
                   aria-label={t.gallery.close}
                 >
                   <X className="h-4 w-4" />
@@ -865,7 +896,7 @@ export const GalleryTab: React.FC<GalleryTabProps> = ({
 
             {/* Full-Screen Viewport Stage with Touch Swipe & Side Arrows */}
             <div
-              className="relative flex flex-1 items-center justify-center overflow-auto p-2 sm:p-6"
+              className="relative flex flex-1 items-center justify-center overflow-auto p-1.5 sm:p-4"
               onClick={(e) => {
                 if (e.target === e.currentTarget) {
                   closeLightbox();
@@ -957,7 +988,7 @@ export const GalleryTab: React.FC<GalleryTabProps> = ({
             </div>
 
             {/* Bottom Action Bar */}
-            <div className="flex items-center justify-center gap-2.5 border-t border-white/10 bg-black/50 px-4 py-2.5 pb-safe">
+            <div className="flex items-center justify-center gap-2 border-t border-white/10 bg-black/50 px-2.5 sm:px-4 py-2 pb-safe">
               {sortedItems.length > 1 && (
                 <button
                   type="button"
@@ -1044,11 +1075,22 @@ export const GalleryTab: React.FC<GalleryTabProps> = ({
             ? t.gallery.confirmBulkDeleteBody(selectedIds.size)
             : t.gallery.confirmBulkTrashMoveBody(selectedIds.size)
         }
-        confirmLabel={t.common.delete}
+        confirmLabel={folder === 'trash' ? t.common.delete : t.gallery.moveToTrashSelected}
         cancelLabel={t.common.cancel}
         destructive
         onConfirm={() => void handleConfirmBulkDelete()}
         onCancel={() => setBulkDeleteOpen(false)}
+      />
+
+      <ConfirmDialog
+        open={bulkPermDeleteOpen}
+        title={t.gallery.confirmBulkDeleteTitle(selectedIds.size)}
+        body={t.gallery.confirmBulkDeleteBody(selectedIds.size)}
+        confirmLabel={t.gallery.permDeleteSelected}
+        cancelLabel={t.common.cancel}
+        destructive
+        onConfirm={() => void handleConfirmBulkPermDelete()}
+        onCancel={() => setBulkPermDeleteOpen(false)}
       />
 
       <ConfirmDialog

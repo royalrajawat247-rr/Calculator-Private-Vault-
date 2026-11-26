@@ -145,7 +145,7 @@ export const BackupTab: React.FC<BackupTabProps> = ({
   return (
     <div className="space-y-1">
       {/* Compact Unified Backup & Restore Action Card */}
-      <section className="rounded-xl border border-slate-200/80 dark:border-[#24304D]/80 bg-white/82 dark:bg-[#0F1626]/78 backdrop-blur-md p-2 shadow-2xs space-y-1.5">
+      <section className="rounded-xl border border-slate-200/80 dark:border-[#24304D]/80 bg-white/82 dark:bg-[#0F1626]/78 backdrop-blur-md p-2 shadow-2xs space-y-1">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 min-w-0">
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-blue-100 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400">
@@ -168,7 +168,7 @@ export const BackupTab: React.FC<BackupTabProps> = ({
         </div>
 
         {/* Sleek Compact Action Buttons */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-0.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 sm:gap-1.5 pt-0.5">
           <button
             type="button"
             onClick={() => void handleExport()}
@@ -211,7 +211,7 @@ export const BackupTab: React.FC<BackupTabProps> = ({
       </section>
 
       {/* Compact Safety Notice */}
-      <div className="flex items-start gap-1.5 rounded-xl border border-amber-200/80 dark:border-amber-500/30 bg-amber-50/75 dark:bg-amber-500/10 backdrop-blur-md px-2 py-1.5">
+      <div className="flex items-start gap-1.5 rounded-xl border border-amber-200/80 dark:border-amber-500/30 bg-amber-50/75 dark:bg-amber-500/10 backdrop-blur-md px-2 py-1">
         <AlertCircle
           className="mt-0.5 h-3 w-3 shrink-0 text-amber-600 dark:text-amber-400"
           aria-hidden="true"
@@ -224,32 +224,32 @@ export const BackupTab: React.FC<BackupTabProps> = ({
       {/* Restore Passcode Prompt Modal */}
       {pendingBackupText !== null && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/55 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/55 backdrop-blur-sm p-2.5 sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="restore-pin-title"
         >
           <form
             onSubmit={(e) => void handleConfirmRestore(e)}
-            className="w-full max-w-sm rounded-2xl border border-slate-200 dark:border-[#24304D] bg-white/95 dark:bg-[#101728]/95 backdrop-blur-xl p-4 shadow-2xl"
+            className="w-full max-w-sm rounded-2xl border border-slate-200 dark:border-[#24304D] bg-white/95 dark:bg-[#101728]/95 backdrop-blur-xl p-3 sm:p-3.5 shadow-2xl"
           >
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center justify-between gap-2">
               <h3
                 id="restore-pin-title"
-                className="text-sm font-bold text-slate-900 dark:text-[#EAF0FF]"
+                className="text-xs sm:text-sm font-bold text-slate-900 dark:text-[#EAF0FF]"
               >
                 {t.backup.restoreModalTitle}
               </h3>
               <button
                 type="button"
                 onClick={() => setPendingBackupText(null)}
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 dark:text-[#94A3B8] hover:bg-slate-100 dark:hover:bg-[#1A2238] cursor-pointer"
+                className="flex h-7.5 w-7.5 items-center justify-center rounded-lg text-slate-500 dark:text-[#94A3B8] hover:bg-slate-100 dark:hover:bg-[#1A2238] cursor-pointer"
                 aria-label={t.common.close}
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <p className="mt-1 text-xs text-slate-500 dark:text-[#94A3B8]">
+            <p className="mt-1 text-[11px] text-slate-500 dark:text-[#94A3B8]">
               {t.backup.restoreModalBody}
             </p>
             <input
@@ -260,20 +260,20 @@ export const BackupTab: React.FC<BackupTabProps> = ({
               onChange={(e) => setRestorePin(e.target.value.replace(/\D/g, '').slice(0, 4))}
               placeholder={t.backup.restorePinPlaceholder}
               autoFocus
-              className="mt-3 h-10 w-full rounded-lg border border-slate-200 dark:border-[#242E49] bg-slate-50 dark:bg-[#1A2238] px-3 text-center font-mono text-base tracking-[0.45em] text-slate-900 dark:text-[#EAF0FF] placeholder:tracking-normal placeholder:text-xs placeholder-slate-400 focus:border-blue-600 focus:outline-none"
+              className="mt-2 h-9 w-full rounded-lg border border-slate-200 dark:border-[#242E49] bg-slate-50 dark:bg-[#1A2238] px-3 text-center font-mono text-sm tracking-[0.45em] text-slate-900 dark:text-[#EAF0FF] placeholder:tracking-normal placeholder:text-xs placeholder-slate-400 focus:border-blue-600 focus:outline-none"
             />
-            <div className="mt-4 flex items-center gap-2">
+            <div className="mt-2.5 flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => setPendingBackupText(null)}
-                className="h-9 flex-1 rounded-lg border border-slate-200 dark:border-[#242E49] bg-slate-100 dark:bg-[#1A2238] px-3 text-xs font-semibold text-slate-700 dark:text-[#EAF0FF] hover:bg-slate-200 whitespace-nowrap cursor-pointer"
+                className="h-8.5 flex-1 rounded-lg border border-slate-200 dark:border-[#242E49] bg-slate-100 dark:bg-[#1A2238] px-3 text-xs font-semibold text-slate-700 dark:text-[#EAF0FF] hover:bg-slate-200 whitespace-nowrap cursor-pointer"
               >
                 {t.common.cancel}
               </button>
               <button
                 type="submit"
                 disabled={isRestoring || restorePin.length !== 4}
-                className="h-9 flex-1 rounded-lg bg-blue-600 px-3 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50 whitespace-nowrap cursor-pointer"
+                className="h-8.5 flex-1 rounded-lg bg-blue-600 px-3 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50 whitespace-nowrap cursor-pointer"
               >
                 {t.backup.restoreConfirmBtn}
               </button>

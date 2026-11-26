@@ -5,6 +5,7 @@ import {
   ChevronDown,
   Copy,
   Crown,
+  Download,
   ExternalLink,
   FileText,
   Globe,
@@ -20,6 +21,7 @@ import {
 } from 'lucide-react';
 import type { Language, VaultSettings } from '../types/vault';
 import type { TranslationDict } from '../i18n/translations';
+import { usePWAInstall } from '../hooks/usePWAInstall';
 import { triggerHaptic } from '../utils/haptics';
 import { ConfirmDialog } from './ConfirmDialog';
 import { PWAInstallButton } from './PWAInstallButton';
@@ -57,7 +59,18 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
 
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(null);
 
+  const { deferredPrompt, isInstallable, isInstalled, promptInstall } = usePWAInstall();
+
   const isDark = settings.theme !== 'light';
+
+  const handleDirectAppInstall = async () => {
+    triggerHaptic(12);
+    if (!deferredPrompt || isInstalled) return;
+    const outcome = await promptInstall();
+    if (outcome === 'accepted') {
+      onNotify(t.settings.installAcceptedToast);
+    }
+  };
 
   const handleToggleDark = () => {
     triggerHaptic(12);
@@ -153,7 +166,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           </div>
         </div>
 
-        <div className="mt-1.5 flex flex-wrap gap-1 pt-1 border-t border-white/15">
+        <div className="mt-1 flex flex-wrap gap-1 pt-1 border-t border-white/15">
           {t.settings.heroChecks.map((feature) => (
             <span
               key={feature}
@@ -169,7 +182,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
       {/* Compact Controls Card: Dark Mode, App Language, 4-Digit Calculator PIN */}
       <section className="overflow-hidden rounded-xl border border-slate-200/80 dark:border-[#24304D]/80 bg-white/82 dark:bg-[#0F1626]/78 backdrop-blur-md shadow-2xs divide-y divide-slate-100 dark:divide-[#1E2740]">
         {/* Dark Mode */}
-        <div className="flex items-center justify-between gap-2 px-2.5 py-1.5">
+        <div className="flex items-center justify-between gap-2 px-2 py-1.5">
           <div className="flex items-center gap-1.5 min-w-0">
             <div className="flex h-5.5 w-5.5 shrink-0 items-center justify-center rounded-md bg-slate-100 dark:bg-[#1A2238] text-slate-700 dark:text-blue-400">
               <Moon className="h-3 w-3" aria-hidden="true" />
@@ -202,7 +215,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
         </div>
 
         {/* Haptic Feedback */}
-        <div className="flex items-center justify-between gap-2 px-2.5 py-1.5">
+        <div className="flex items-center justify-between gap-2 px-2 py-1.5">
           <div className="flex items-center gap-1.5 min-w-0">
             <div className="flex h-5.5 w-5.5 shrink-0 items-center justify-center rounded-md bg-violet-50 dark:bg-[#1A2238] text-violet-600 dark:text-violet-400">
               <Vibrate className="h-3 w-3" aria-hidden="true" />
@@ -235,7 +248,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
         </div>
 
         {/* App Language */}
-        <div className="flex items-center justify-between gap-2 px-2.5 py-1.5">
+        <div className="flex items-center justify-between gap-2 px-2 py-1.5">
           <div className="flex items-center gap-1.5 min-w-0">
             <div className="flex h-5.5 w-5.5 shrink-0 items-center justify-center rounded-md bg-sky-50 dark:bg-[#1A2238] text-sky-600 dark:text-sky-400">
               <Globe className="h-3 w-3" aria-hidden="true" />
@@ -272,7 +285,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
         </div>
 
         {/* 4-Digit Calculator PIN: Save PIN & Reset PIN */}
-        <div className="flex flex-wrap items-center justify-between gap-1.5 px-2.5 py-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-1.5 px-2 py-1.5">
           <div className="flex items-center gap-1.5 min-w-0">
             <div className="flex h-5.5 w-5.5 shrink-0 items-center justify-center rounded-md bg-indigo-50 dark:bg-[#1A2238] text-indigo-600 dark:text-indigo-400">
               <KeyRound className="h-3 w-3" aria-hidden="true" />
@@ -343,8 +356,38 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
         </div>
       </section>
 
+      {/* Install Royal Vault App Card (visible only when beforeinstallprompt is available and not installed) */}
+      {!isInstalled && isInstallable && (
+        <section className="rounded-[12px] border border-emerald-400/35 dark:border-blue-400/35 bg-white/82 dark:bg-[#0F1626]/78 backdrop-blur-md p-2 shadow-[0_0_16px_rgba(37,99,235,0.12)] dark:shadow-[0_0_18px_rgba(16,185,129,0.14)] ring-1 ring-blue-500/15 dark:ring-sky-400/15">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0 flex-1">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500/20 to-blue-600/25 border border-emerald-400/30 dark:border-blue-400/30 text-blue-600 dark:text-sky-400">
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              </div>
+              <div className="min-w-0">
+                <h3 className="text-[11px] font-bold text-slate-900 dark:text-[#EAF0FF] leading-tight truncate">
+                  {t.settings.installCardTitle}
+                </h3>
+                <p className="text-[9.5px] text-slate-500 dark:text-[#94A3B8] leading-tight truncate">
+                  {t.settings.installCardDesc}
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => void handleDirectAppInstall()}
+              className="inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-md bg-gradient-to-r from-emerald-600 to-blue-600 hover:from-emerald-500 hover:to-blue-500 active:scale-95 px-2.5 text-[10px] font-semibold text-white shadow-2xs transition-all whitespace-nowrap cursor-pointer"
+            >
+              <Download className="h-3 w-3 shrink-0" aria-hidden="true" />
+              <span>{t.settings.installCardBtn}</span>
+            </button>
+          </div>
+        </section>
+      )}
+
       {/* Card B – More Apps by RR Tech Labs */}
-      <section className="rounded-xl border border-slate-200/80 dark:border-[#24304D]/80 bg-white/82 dark:bg-[#0F1626]/78 backdrop-blur-md p-2 shadow-2xs space-y-1.5">
+      <section className="rounded-xl border border-slate-200/80 dark:border-[#24304D]/80 bg-white/82 dark:bg-[#0F1626]/78 backdrop-blur-md p-2 shadow-2xs space-y-1">
         <div className="flex items-center justify-between gap-2 px-0.5">
           <div>
             <h3 className="text-[11px] font-bold text-slate-900 dark:text-[#EAF0FF] leading-tight">
@@ -356,9 +399,9 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 sm:gap-1.5">
           {/* PurePDF */}
-          <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-200/75 dark:border-[#24304D]/80 bg-slate-50/75 dark:bg-[#141C30]/75 px-2 py-1.5">
+          <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-200/75 dark:border-[#24304D]/80 bg-slate-50/75 dark:bg-[#141C30]/75 px-2 py-1">
             <div className="flex items-center gap-1.5 min-w-0">
               <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400">
                 <FileText className="h-3 w-3" aria-hidden="true" />
@@ -386,7 +429,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           </div>
 
           {/* JobReady */}
-          <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-200/75 dark:border-[#24304D]/80 bg-slate-50/75 dark:bg-[#141C30]/75 px-2 py-1.5">
+          <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-200/75 dark:border-[#24304D]/80 bg-slate-50/75 dark:bg-[#141C30]/75 px-2 py-1">
             <div className="flex items-center gap-1.5 min-w-0">
               <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">
                 <Briefcase className="h-3 w-3" aria-hidden="true" />
@@ -521,33 +564,33 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
       {/* Change 4-Digit Calculator PIN Modal */}
       {pinModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/50 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/50 backdrop-blur-sm p-2.5 sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="reset-pin-title"
         >
           <form
             onSubmit={(e) => void handlePinResetSubmit(e)}
-            className="w-full max-w-sm rounded-2xl border border-slate-200 dark:border-[#242E49] bg-white dark:bg-[#121829] p-4 shadow-2xl space-y-3"
+            className="w-full max-w-sm rounded-2xl border border-slate-200 dark:border-[#242E49] bg-white dark:bg-[#121829] p-3 sm:p-3.5 shadow-2xl space-y-2"
           >
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center justify-between gap-2">
               <h3
                 id="reset-pin-title"
-                className="text-sm font-bold text-slate-900 dark:text-[#EAF0FF]"
+                className="text-xs sm:text-sm font-bold text-slate-900 dark:text-[#EAF0FF]"
               >
                 {t.settings.resetPinModalTitle}
               </h3>
               <button
                 type="button"
                 onClick={() => setPinModalOpen(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 dark:text-[#94A3B8] hover:bg-slate-100 dark:hover:bg-[#1A2238] cursor-pointer"
+                className="flex h-7.5 w-7.5 items-center justify-center rounded-lg text-slate-500 dark:text-[#94A3B8] hover:bg-slate-100 dark:hover:bg-[#1A2238] cursor-pointer"
                 aria-label={t.common.close}
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               {hasPinRecord && (
                 <div>
                   <label className="block text-xs font-medium text-slate-600 dark:text-[#94A3B8] mb-1">
@@ -595,18 +638,18 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
 
             {pinError && <p className="text-xs font-medium text-red-600 dark:text-red-400">{pinError}</p>}
 
-            <div className="flex items-center gap-2 pt-1">
+            <div className="flex items-center gap-1.5 pt-0.5">
               <button
                 type="button"
                 onClick={() => setPinModalOpen(false)}
-                className="h-9 flex-1 rounded-lg border border-slate-200 dark:border-[#242E49] bg-slate-100 dark:bg-[#1A2238] px-3 text-xs font-semibold text-slate-700 dark:text-[#EAF0FF] hover:bg-slate-200 whitespace-nowrap cursor-pointer"
+                className="h-8.5 flex-1 rounded-lg border border-slate-200 dark:border-[#242E49] bg-slate-100 dark:bg-[#1A2238] px-3 text-xs font-semibold text-slate-700 dark:text-[#EAF0FF] hover:bg-slate-200 whitespace-nowrap cursor-pointer"
               >
                 {t.common.cancel}
               </button>
               <button
                 type="submit"
                 disabled={isUpdatingPin}
-                className="h-9 flex-1 rounded-lg bg-blue-600 px-3 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50 whitespace-nowrap cursor-pointer"
+                className="h-8.5 flex-1 rounded-lg bg-blue-600 px-3 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50 whitespace-nowrap cursor-pointer"
               >
                 {t.settings.savePinBtn}
               </button>

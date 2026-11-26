@@ -34,7 +34,7 @@ export const AdsterraBannerSlot: React.FC<AdsterraBannerSlotProps> = ({ t }) => 
   }, []);
 
   return (
-    <div className="mt-auto flex shrink-0 flex-col items-center justify-center pt-2 pb-1">
+    <div className="mt-auto flex shrink-0 flex-col items-center justify-center pt-1 pb-0.5">
       <div
         id="adsterra-300x250-slot"
         data-adsterra-zone="300x250"

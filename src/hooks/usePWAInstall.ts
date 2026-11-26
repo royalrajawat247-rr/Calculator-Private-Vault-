@@ -1,59 +1,121 @@
 import { useEffect, useState } from 'react';
 
-interface BeforeInstallPromptEvent extends Event {
+export interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
 }
 
+export type InstallOutcome = 'accepted' | 'dismissed' | 'unavailable';
+export type PWAInstallState = 'available' | 'installed' | 'unavailable';
+
+// Capture beforeinstallprompt globally at module load so lazy-mounted tabs (like Settings)
+// never miss an event that fired while the user was on the Calculator lock screen.
+let globalDeferredPrompt: BeforeInstallPromptEvent | null = null;
+let globalIsInstalled = false;
+const listeners = new Set<() => void>();
+
+function notifyListeners() {
+  listeners.forEach((cb) => cb());
+}
+
+function detectStandalone(): boolean {
+  if (typeof window === 'undefined') return false;
+  return (
+    window.matchMedia('(display-mode: standalone)').matches ||
+    (window.navigator as unknown as { standalone?: boolean }).standalone === true
+  );
+}
+
+function detectIOS(): boolean {
+  if (typeof window === 'undefined') return false;
+  const ua = window.navigator.userAgent.toLowerCase();
+  return /iphone|ipad|ipod/.test(ua);
+}
+
+if (typeof window !== 'undefined') {
+  globalIsInstalled = detectStandalone();
+
+  window.addEventListener('beforeinstallprompt', (e: Event) => {
+    e.preventDefault();
+    globalDeferredPrompt = e as BeforeInstallPromptEvent;
+    notifyListeners();
+  });
+
+  window.addEventListener('appinstalled', () => {
+    globalIsInstalled = true;
+    globalDeferredPrompt = null;
+    notifyListeners();
+  });
+}
+
 export function usePWAInstall() {
-  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [isInstalled, setIsInstalled] = useState(false);
-  const [isIOS, setIsIOS] = useState(false);
+  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(
+    () => globalDeferredPrompt
+  );
+  const [isInstalled, setIsInstalled] = useState<boolean>(
+    () => globalIsInstalled || detectStandalone()
+  );
+  const [isIOS] = useState<boolean>(() => detectIOS());
 
   useEffect(() => {
-    const isStandalone =
-      window.matchMedia('(display-mode: standalone)').matches ||
-      (window.navigator as unknown as { standalone?: boolean }).standalone === true;
-    setIsInstalled(isStandalone);
-
-    const ua = window.navigator.userAgent.toLowerCase();
-    setIsIOS(/iphone|ipad|ipod/.test(ua));
-
-    const handleBeforeInstallPrompt = (e: Event) => {
-      e.preventDefault();
-      setDeferredPrompt(e as BeforeInstallPromptEvent);
+    const sync = () => {
+      const standalone = detectStandalone();
+      if (standalone) {
+        globalIsInstalled = true;
+      }
+      setDeferredPrompt(globalDeferredPrompt);
+      setIsInstalled(globalIsInstalled || standalone);
     };
 
-    const handleAppInstalled = () => {
-      setIsInstalled(true);
-      setDeferredPrompt(null);
-    };
+    sync();
+    listeners.add(sync);
 
-    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
-    window.addEventListener('appinstalled', handleAppInstalled);
+    const mediaQuery = window.matchMedia('(display-mode: standalone)');
+    const handleDisplayChange = () => sync();
+    mediaQuery.addEventListener('change', handleDisplayChange);
 
     return () => {
-      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
-      window.removeEventListener('appinstalled', handleAppInstalled);
+      listeners.delete(sync);
+      mediaQuery.removeEventListener('change', handleDisplayChange);
     };
   }, []);
 
-  const install = async (): Promise<boolean> => {
-    if (!deferredPrompt) return false;
-    await deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
+  const promptInstall = async (): Promise<InstallOutcome> => {
+    const activePrompt = globalDeferredPrompt || deferredPrompt;
+    if (!activePrompt) return 'unavailable';
+
+    await activePrompt.prompt();
+    const { outcome } = await activePrompt.userChoice;
     if (outcome === 'accepted') {
-      setIsInstalled(true);
-      setDeferredPrompt(null);
-      return true;
+      globalIsInstalled = true;
+      globalDeferredPrompt = null;
+      notifyListeners();
+      return 'accepted';
     }
-    return false;
+    globalDeferredPrompt = null;
+    notifyListeners();
+    return 'dismissed';
   };
 
+  const install = async (): Promise<boolean> => {
+    const result = await promptInstall();
+    return result === 'accepted';
+  };
+
+  const isInstallable = !isInstalled && !!deferredPrompt;
+  const installState: PWAInstallState = isInstalled
+    ? 'installed'
+    : deferredPrompt
+      ? 'available'
+      : 'unavailable';
+
   return {
-    isInstallable: !!deferredPrompt,
+    deferredPrompt,
+    installState,
+    isInstallable,
     isInstalled,
     isIOS,
     install,
+    promptInstall,
   };
 }
