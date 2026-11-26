@@ -15,6 +15,7 @@ import {
   RotateCcw,
   Share2,
   ShieldCheck,
+  Vibrate,
   X,
 } from 'lucide-react';
 import type { Language, VaultSettings } from '../types/vault';
@@ -64,6 +65,17 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
       ...settings,
       theme: isDark ? 'light' : 'cosmic',
     });
+  };
+
+  const handleToggleHaptic = () => {
+    const nextEnabled = !settings.hapticFeedback;
+    onUpdateSettings({
+      ...settings,
+      hapticFeedback: nextEnabled,
+    });
+    if (nextEnabled) {
+      window.setTimeout(() => triggerHaptic(12), 0);
+    }
   };
 
   const handleCopySupportEmail = async () => {
@@ -184,6 +196,39 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             <span
               className={`inline-block h-3 w-3 rounded-full bg-white shadow-xs transition-transform ${
                 isDark ? 'translate-x-4.5' : 'translate-x-0.5'
+              }`}
+            />
+          </button>
+        </div>
+
+        {/* Haptic Feedback */}
+        <div className="flex items-center justify-between gap-2 px-2.5 py-1.5">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <div className="flex h-5.5 w-5.5 shrink-0 items-center justify-center rounded-md bg-violet-50 dark:bg-[#1A2238] text-violet-600 dark:text-violet-400">
+              <Vibrate className="h-3 w-3" aria-hidden="true" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold text-slate-900 dark:text-[#EAF0FF] leading-tight">
+                {t.settings.hapticTitle}
+              </p>
+              <p className="text-[9.5px] text-slate-500 dark:text-[#94A3B8] truncate">
+                {t.settings.hapticDesc}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={settings.hapticFeedback}
+            onClick={handleToggleHaptic}
+            aria-label={t.settings.hapticTitle}
+            className={`relative inline-flex h-4.5 w-8 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
+              settings.hapticFeedback ? 'bg-blue-600' : 'bg-slate-200 dark:bg-[#242E49]'
+            }`}
+          >
+            <span
+              className={`inline-block h-3 w-3 rounded-full bg-white shadow-xs transition-transform ${
+                settings.hapticFeedback ? 'translate-x-4.5' : 'translate-x-0.5'
               }`}
             />
           </button>

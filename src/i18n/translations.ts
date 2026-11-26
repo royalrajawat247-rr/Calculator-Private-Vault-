@@ -187,6 +187,8 @@ export interface TranslationDict {
     heroChecks: [string, string, string, string];
     darkModeTitle: string;
     darkModeDesc: string;
+    hapticTitle: string;
+    hapticDesc: string;
     languageTitle: string;
     languageDesc: string;
     changePinTitle: string;
@@ -448,10 +450,12 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       pageSubtitle: 'Compact enterprise controls, privacy policy & RR Tech Labs support.',
       heroBadgeTitle: 'ROYAL VAULT PRO • 100% FREE EDITION',
       heroSubtitle:
-        'Royal Vault Pro Active • 100% Free Forever. Zero login, zero ads, and zero subscription fees.',
+        'Royal Vault Pro Active • 100% Offline & Free Forever. Zero login and zero subscription fees.',
       heroChecks: ['Unlimited Space', 'AES-256 Local', 'Offline Vault', 'JSON Backup'],
       darkModeTitle: 'Dark Mode',
       darkModeDesc: 'Crisp Light Theme / Dark Mode',
+      hapticTitle: 'Haptic Feedback',
+      hapticDesc: 'Subtle tactile vibration on taps & actions',
       languageTitle: 'App Language',
       languageDesc: 'Instant English / Hindi switch',
       changePinTitle: '4-Digit Calculator PIN',
@@ -728,10 +732,12 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       pageSubtitle: 'सुरक्षा नियंत्रण, गोपनीयता नीति और RR Tech Labs सहायता।',
       heroBadgeTitle: 'ROYAL VAULT PRO • 100% मुफ़्त संस्करण',
       heroSubtitle:
-        'Royal Vault Pro सक्रिय • हमेशा के लिए 100% मुफ़्त। शून्य लॉगिन, शून्य विज्ञापन और शून्य शुल्क।',
+        'Royal Vault Pro सक्रिय • हमेशा के लिए 100% ऑफ़लाइन और मुफ़्त। शून्य लॉगिन और शून्य शुल्क।',
       heroChecks: ['असीमित स्पेस', 'AES-256 स्थानीय', 'ऑफ़लाइन वॉल्ट', 'JSON बैकअप'],
       darkModeTitle: 'डार्क मोड',
       darkModeDesc: 'स्वच्छ लाइट थीम / डार्क मोड',
+      hapticTitle: 'हैप्टिक फ़ीडबैक',
+      hapticDesc: 'बटन दबाने और कार्यों पर हल्का वाइब्रेशन',
       languageTitle: 'ऐप भाषा',
       languageDesc: 'तुरंत English / हिंदी बदलें',
       changePinTitle: '4-अंकीय कैलकुलेटर PIN',

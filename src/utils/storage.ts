@@ -72,7 +72,10 @@ export function saveStoredEncryptedNotes(items: EncryptedNoteRecord[]): boolean 
 }
 
 export function getStoredSettings(): VaultSettings {
-  const raw = readJson<{ theme?: string; language?: string }>(KEYS.SETTINGS, {});
+  const raw = readJson<{ theme?: string; language?: string; hapticFeedback?: boolean }>(
+    KEYS.SETTINGS,
+    {}
+  );
   const rawTheme = raw.theme;
   const theme =
     rawTheme === 'cosmic' || rawTheme === 'emerald' || rawTheme === 'light'
@@ -81,7 +84,8 @@ export function getStoredSettings(): VaultSettings {
         ? 'cosmic'
         : 'light';
   const language = raw.language === 'hi' ? 'hi' : 'en';
-  return { theme, language };
+  const hapticFeedback = typeof raw.hapticFeedback === 'boolean' ? raw.hapticFeedback : true;
+  return { theme, language, hapticFeedback };
 }
 
 export function saveStoredSettings(settings: VaultSettings): boolean {

@@ -58,6 +58,7 @@ export interface DecryptedNote {
 export interface VaultSettings {
   theme: ThemeMode;
   language: Language;
+  hapticFeedback: boolean;
 }
 
 export interface VaultBackupBundle {
