@@ -1,14 +1,5 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  FileLock2,
-  Globe,
-  HardDriveDownload,
-  Images,
-  Lock,
-  Settings as SettingsIcon,
-  Shield,
-  ShieldCheck,
-} from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ShieldCheck } from 'lucide-react';
 import { TRANSLATIONS } from './i18n/translations';
 import type {
   DecryptedNote,
@@ -24,14 +15,17 @@ import {
   verifyPinRecord,
 } from './utils/crypto';
 import {
+  clearStoredDecoyPinRecord,
   clearStoredPinRecord,
   formatByteSize,
   getLastBackupAt,
+  getStoredDecoyPinRecord,
   getStoredEncryptedNotes,
   getStoredPinRecord,
   getStoredSettings,
   popLegacyLocalGallery,
   saveLastBackupAt,
+  saveStoredDecoyPinRecord,
   saveStoredEncryptedNotes,
   saveStoredPinRecord,
   saveStoredSettings,
@@ -49,16 +43,30 @@ import { NotesTab } from './components/NotesTab';
 import { BackupTab } from './components/BackupTab';
 import { SettingsTab } from './components/SettingsTab';
 import { OfflineIndicator } from './components/OfflineIndicator';
-import { HolographicBackdrop } from './components/HolographicBackdrop';
 import { AdsterraBannerSlot } from './components/AdsterraBannerSlot';
+import { HubSheet } from './components/HubSheet';
+import { ThemeOrb3D } from './components/ThemeOrb3D';
+import { Photorealistic3DIcon } from './components/Photorealistic3DIcon';
+import { HolographicBackdrop } from './components/HolographicBackdrop';
 import { triggerHaptic } from './utils/haptics';
 
 export function App() {
   const [pinRecord, setPinRecord] = useState<PinRecord | null>(() => getStoredPinRecord());
+  const [decoyPinRecord, setDecoyPinRecord] = useState<PinRecord | null>(() => getStoredDecoyPinRecord());
   const [settings, setSettings] = useState<VaultSettings>(() => getStoredSettings());
   const [sessionPin, setSessionPin] = useState<string | null>(null);
+  const [isDecoySession, setIsDecoySession] = useState(false);
   const [activeTab, setActiveTab] = useState<VaultTab>('gallery');
   const [slideDirection, setSlideDirection] = useState<'left' | 'right'>('right');
+  const [hubSheetOpen, setHubSheetOpen] = useState(false);
+  const [bgSceneIndex, setBgSceneIndex] = useState<number>(() => {
+    try {
+      const saved = localStorage.getItem('rcv_bg_scene_idx');
+      return saved ? parseInt(saved, 10) : 0;
+    } catch {
+      return 0;
+    }
+  });
 
   const tabOrder: VaultTab[] = ['gallery', 'notes', 'backup', 'settings'];
 
@@ -86,24 +94,15 @@ export function App() {
   const t = TRANSLATIONS[settings.language];
   const isUnlocked = sessionPin !== null;
 
-  // Sync language & 3-theme classes on <html>
+  // Sync Pure AMOLED Black theme on <html>
   useEffect(() => {
     document.documentElement.lang = settings.language === 'hi' ? 'hi' : 'en';
-    const isDark = settings.theme !== 'light';
-    document.documentElement.classList.toggle('dark', isDark);
-    document.documentElement.classList.toggle('theme-emerald', settings.theme === 'emerald');
-
+    document.documentElement.classList.add('dark');
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      const themeColor =
-        settings.theme === 'cosmic'
-          ? '#090D16'
-          : settings.theme === 'emerald'
-            ? '#051912'
-            : '#ffffff';
-      metaTheme.setAttribute('content', themeColor);
+      metaTheme.setAttribute('content', '#000000');
     }
-  }, [settings.language, settings.theme]);
+  }, [settings.language]);
 
   const showToast = useCallback((message: string) => {
     setToast(message);
@@ -114,6 +113,17 @@ export function App() {
       setToast(null);
     }, 2200);
   }, []);
+
+  const handleCycleBgScene = useCallback(() => {
+    triggerHaptic(14);
+    const nextIdx = (bgSceneIndex + 1) % 3;
+    setBgSceneIndex(nextIdx);
+    try {
+      localStorage.setItem('rcv_bg_scene_idx', String(nextIdx));
+    } catch {}
+    const names = ['Rotating Brahmand (Cosmic 3D)', 'Emerald & Gold Falling Leaves', 'Cyber Grid 3D'];
+    showToast(`3D Scene: ${names[nextIdx]}`);
+  }, [bgSceneIndex, showToast]);
 
   const loadMediaDatabase = useCallback(async (): Promise<GalleryItem[]> => {
     const legacy = popLegacyLocalGallery();
@@ -156,21 +166,29 @@ export function App() {
 
   const lockVault = useCallback(() => {
     setSessionPin(null);
+    setIsDecoySession(false);
     setGallery([]);
     setNotes([]);
   }, []);
 
   const handleUnlock = useCallback(
-    async (pin: string) => {
+    async (pin: string, isDecoy = false) => {
       setIsLoadingVault(true);
-      await loadVaultContents(pin);
+      setIsDecoySession(isDecoy);
+      if (!isDecoy) {
+        await loadVaultContents(pin);
+      } else {
+        await loadMediaDatabase();
+        setGallery([]);
+        setNotes([]);
+      }
       await new Promise((r) => setTimeout(r, 250));
       setSessionPin(pin);
       setActiveTab('gallery');
       setIsLoadingVault(false);
-      showToast(TRANSLATIONS[settings.language].calculator.unlockedToast);
+      showToast(isDecoy ? 'Vault unlocked' : TRANSLATIONS[settings.language].calculator.unlockedToast);
     },
-    [loadVaultContents, settings.language, showToast]
+    [loadVaultContents, loadMediaDatabase, settings.language, showToast]
   );
 
   // Auto-lock when app is hidden/blurred
@@ -205,17 +223,6 @@ export function App() {
     setSettings(next);
     saveStoredSettings(next);
   }, []);
-
-  const handleCycleTheme = useCallback(() => {
-    triggerHaptic(14);
-    const nextTheme =
-      settings.theme === 'light'
-        ? 'cosmic'
-        : settings.theme === 'cosmic'
-          ? 'emerald'
-          : 'light';
-    handleUpdateSettings({ ...settings, theme: nextTheme });
-  }, [handleUpdateSettings, settings]);
 
   const handleToggleLanguage = useCallback(() => {
     triggerHaptic(12);
@@ -368,6 +375,17 @@ export function App() {
     setSessionPin('1234');
   }, [notes]);
 
+  const handleSaveDecoyPin = useCallback(async (pin: string) => {
+    const record = await createPinRecord(pin);
+    saveStoredDecoyPinRecord(record);
+    setDecoyPinRecord(record);
+  }, []);
+
+  const handleClearDecoyPin = useCallback(() => {
+    clearStoredDecoyPinRecord();
+    setDecoyPinRecord(null);
+  }, []);
+
   const handleSetupFirstPin = useCallback(
     async (newPin: string) => {
       setIsLoadingVault(true);
@@ -388,8 +406,6 @@ export function App() {
   );
 
   const handleResetForgottenLock = useCallback(async () => {
-    // Clear current PIN record so user returns to First-Time Setup mode;
-    // IndexedDB Private Gallery files remain completely intact.
     clearStoredPinRecord();
     saveStoredEncryptedNotes([]);
     setPinRecord(null);
@@ -399,14 +415,15 @@ export function App() {
   if (!isUnlocked) {
     return (
       <>
-        <HolographicBackdrop theme={settings.theme} />
+        <div className="fixed inset-0 bg-[#000000] z-0" />
         <div className="relative z-10">
           <CalculatorGateway
             pinRecord={pinRecord}
+            decoyPinRecord={decoyPinRecord}
             language={settings.language}
             t={t}
             onToggleLanguage={handleToggleLanguage}
-            onUnlock={(pin) => void handleUnlock(pin)}
+            onUnlock={(pin, isDecoy) => void handleUnlock(pin, isDecoy)}
             onSetupPin={handleSetupFirstPin}
             onResetForgottenLock={handleResetForgottenLock}
           />
@@ -419,12 +436,12 @@ export function App() {
   const navItems: Array<{
     key: VaultTab;
     label: string;
-    icon: React.ComponentType<{ className?: string }>;
+    iconType: string;
   }> = [
-    { key: 'gallery', label: t.nav.gallery, icon: Images },
-    { key: 'notes', label: t.nav.notes, icon: FileLock2 },
-    { key: 'backup', label: t.nav.backup, icon: HardDriveDownload },
-    { key: 'settings', label: t.nav.settings, icon: SettingsIcon },
+    { key: 'gallery', label: t.nav.gallery, iconType: 'navGallery' },
+    { key: 'notes', label: t.nav.notes, iconType: 'navNotes' },
+    { key: 'backup', label: t.nav.backup, iconType: 'navBackup' },
+    { key: 'settings', label: t.nav.settings, iconType: 'navSettings' },
   ];
 
   const activeGallery = gallery.filter((g) => typeof g.deletedAt !== 'number');
@@ -433,248 +450,244 @@ export function App() {
   const totalBytes = activeGallery.reduce((sum, g) => sum + (g.sizeBytes || 0), 0);
 
   return (
-    <div className="relative h-dvh overflow-hidden text-slate-900 dark:text-[#EAF0FF] flex flex-col">
-      <HolographicBackdrop theme={settings.theme} />
+    <div
+      className="relative h-dvh overflow-hidden text-[#EAF0FF] flex flex-col bg-[#000000]"
+      style={{ '--neon-intensity': settings.neonGlowIntensity / 100 } as React.CSSProperties}
+    >
+      <HolographicBackdrop theme={bgSceneIndex === 0 ? 'cosmic' : bgSceneIndex === 1 ? 'emerald' : 'light'} />
       <div className="relative z-10 flex h-dvh flex-col overflow-hidden">
-      {/* Sleek Native Mobile App Header */}
-      <header className="shrink-0 z-30 h-9.5 border-b border-slate-200/80 dark:border-[#24304D]/80 bg-white/84 dark:bg-[#090D16]/78 backdrop-blur-md pt-safe">
-        <div className="mx-auto flex h-full max-w-4xl items-center justify-between gap-1.5 px-2 sm:px-4">
-          {/* 1-Click Theme Switcher Logo Badge + Active Theme Pill */}
-          <div className="flex items-center gap-1.5 min-w-0">
+        {/* Sleek Native Mobile App Header */}
+        <header className="shrink-0 z-30 h-11 border-b border-white/10 bg-[rgba(10,10,15,0.56)] backdrop-blur-[10px] pt-safe">
+          <div className="mx-auto flex h-full max-w-4xl items-center justify-between gap-2 px-3 sm:px-4">
+            {/* Top-Left: Clickable RR Tech Labs Hub Button with blinking orange dot */}
             <button
               type="button"
-              onClick={handleCycleTheme}
-              title={t.themes.switchTooltip}
-              aria-label={t.themes.switchTooltip}
-              className="group flex items-center gap-1.5 rounded-md pr-1 py-0.5 text-left transition-transform active:scale-95 cursor-pointer min-w-0"
+              onClick={() => {
+                triggerHaptic(12);
+                setHubSheetOpen(true);
+              }}
+              className="flex items-center gap-2 rounded-xl px-1.5 py-1 text-left transition-transform active:scale-95 cursor-pointer min-w-0 group bg-white/5 hover:bg-white/10 border border-white/10 btn-light-sweep"
+              aria-label="Open RR Tech Labs Hub"
             >
-              <div
-                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-white shadow-2xs transition-colors ${
-                  settings.theme === 'emerald'
-                    ? 'bg-emerald-600'
-                    : settings.theme === 'cosmic'
-                      ? 'bg-indigo-600'
-                      : 'bg-blue-600'
-                }`}
-              >
-                <Shield className="h-3 w-3" aria-hidden="true" />
+              <div className="relative shrink-0">
+                <Photorealistic3DIcon type="rrVault" size={28} badgeText="RR" className="rounded-lg" />
+                <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-[#FF6B00] animate-ping" />
+                <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-[#FF6B00]" />
               </div>
               <div className="min-w-0 leading-none">
-                <h1 className="truncate text-[11.5px] font-bold tracking-tight text-slate-900 dark:text-[#EAF0FF] whitespace-nowrap">
+                <h1 className="truncate text-xs font-bold tracking-tight text-white whitespace-nowrap">
                   {t.vaultHeaderTitle}
                 </h1>
-                <p className="mt-0.5 truncate text-[8.5px] font-medium text-slate-500 dark:text-[#94A3B8] whitespace-nowrap">
-                  {t.brandSubtitle}
+                <p className="mt-0.5 truncate text-[9px] font-medium text-blue-400 whitespace-nowrap">
+                  by RR Tech Labs
                 </p>
               </div>
             </button>
 
-            <button
-              type="button"
-              onClick={handleCycleTheme}
-              title={t.themes.switchTooltip}
-              className={`inline-flex h-5 shrink-0 items-center rounded-full border px-1.5 text-[9px] font-semibold transition-all active:scale-95 whitespace-nowrap cursor-pointer ${
-                settings.theme === 'emerald'
-                  ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-300'
-                  : settings.theme === 'cosmic'
-                    ? 'border-purple-400/40 bg-purple-500/15 text-purple-200'
-                    : 'border-blue-200 bg-blue-50/90 text-blue-700'
-              }`}
-            >
-              <span>
-                {settings.theme === 'emerald'
-                  ? t.themes.emerald
-                  : settings.theme === 'cosmic'
-                    ? t.themes.cosmic
-                    : t.themes.light}
-              </span>
-            </button>
+            {/* Top-Right: EN/हिंदी pill + 3D Theme Orb */}
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={handleToggleLanguage}
+                className="inline-flex h-7 items-center gap-1 rounded-xl border border-white/15 bg-white/10 px-2.5 text-[10.5px] font-semibold text-white hover:bg-white/20 active:scale-95 whitespace-nowrap cursor-pointer shadow-md btn-light-sweep"
+                aria-label="Toggle language"
+              >
+                <span>{t.langToggleLabel}</span>
+              </button>
+
+              <ThemeOrb3D
+                size={28}
+                onClick={handleCycleBgScene}
+              />
+            </div>
           </div>
+        </header>
 
-          <div className="flex items-center gap-1 shrink-0">
-            <button
-              type="button"
-              onClick={handleToggleLanguage}
-              className="inline-flex h-6 items-center gap-1 rounded-md border border-slate-200 dark:border-[#242E49] bg-slate-50/90 dark:bg-[#121829]/85 px-1.5 text-[9.5px] font-semibold text-slate-700 dark:text-[#CBD5E1] hover:bg-slate-100 dark:hover:bg-[#1A2238] active:scale-95 whitespace-nowrap cursor-pointer"
-              aria-label="Toggle language"
-            >
-              <Globe className="h-2.5 w-2.5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
-              <span>{t.langToggleLabel}</span>
-            </button>
+        {/* Scrollable Workspace Above Fixed Bottom Nav */}
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#000000]">
+          <div className="mx-auto flex min-h-full w-full max-w-4xl gap-3 px-3 sm:px-4 pt-2 pb-24 lg:pb-4">
+            {/* Desktop Navigation Rail */}
+            <aside className="hidden lg:flex lg:w-48 lg:shrink-0 lg:flex-col lg:justify-between">
+              <nav aria-label="Vault navigation" className="space-y-1">
+                {navItems.map((item) => {
+                  const active = activeTab === item.key;
+                  return (
+                    <button
+                      key={item.key}
+                      type="button"
+                      onClick={() => handleTabChange(item.key)}
+                      className={`flex h-10 w-full items-center gap-2.5 rounded-xl px-3 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer btn-light-sweep ${
+                        active
+                          ? 'bg-blue-600/30 text-blue-400 border border-blue-500/40 backdrop-blur-md shadow-md'
+                          : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                      }`}
+                    >
+                      <Photorealistic3DIcon type={item.iconType} size={28} circular active={active} />
+                      <span>{item.label}</span>
+                    </button>
+                  );
+                })}
+              </nav>
 
-            <button
-              type="button"
-              onClick={() => {
-                triggerHaptic(14);
-                lockVault();
-              }}
-              className="inline-flex h-6 items-center gap-1 rounded-md bg-slate-900 dark:bg-[#1A2238] border border-slate-900 dark:border-[#242E49] px-1.5 text-[9.5px] font-semibold text-white hover:bg-slate-800 dark:hover:border-blue-500 active:scale-95 whitespace-nowrap cursor-pointer"
-            >
-              <Lock className="h-2.5 w-2.5" aria-hidden="true" />
-              <span>{t.lockNow}</span>
-            </button>
+              <div className="rounded-2xl border border-white/10 bg-[rgba(10,10,15,0.56)] backdrop-blur-[10px] p-3 text-[11px] text-slate-300 space-y-1 shadow-lg">
+                <p className="font-bold text-white">{t.appTitle}</p>
+                <p className="font-mono tabular-nums text-slate-400">
+                  {t.stats.mediaCount(activeGallery.length)} · {t.stats.notesCount(notes.length)}
+                </p>
+                <p className="font-mono tabular-nums text-slate-400">
+                  {t.stats.storageLabel}: {formatByteSize(totalBytes)}
+                </p>
+              </div>
+            </aside>
+
+            {/* Scrollable Content Region */}
+            <main className="min-w-0 flex-1 flex flex-col space-y-2 overflow-x-hidden">
+              {/* Status Pill */}
+              <div className="flex shrink-0 items-center">
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/15 backdrop-blur-md px-2.5 py-1 text-[10px] font-semibold text-emerald-300 font-mono tabular-nums shadow-sm">
+                  <ShieldCheck className="h-3 w-3 shrink-0 text-emerald-400" aria-hidden="true" />
+                  <span>{t.vaultStatusPill(totalItems)} {isDecoySession ? '• (Decoy Mode)' : ''}</span>
+                </div>
+              </div>
+
+              <div
+                key={activeTab}
+                className={`flex-1 flex flex-col space-y-2 ${
+                  slideDirection === 'right' ? 'animate-tab-right' : 'animate-tab-left'
+                }`}
+              >
+                {activeTab === 'gallery' && (
+                  <GalleryTab
+                    items={activeGallery}
+                    trashedItems={trashedGallery}
+                    isLoading={isLoadingVault}
+                    t={t}
+                    onAddMedia={handleAddMedia}
+                    onMoveToTrash={handleMoveToTrash}
+                    onRestoreFromTrash={handleRestoreFromTrash}
+                    onPermanentDeleteMany={handlePermanentDeleteMedia}
+                    onClearTrash={handleClearTrash}
+                    onNotify={showToast}
+                    onBeforeFilePicker={handleBeforeFilePicker}
+                  />
+                )}
+
+                {activeTab === 'notes' && (
+                  <div className="flex flex-1 flex-col justify-between gap-3">
+                    <NotesTab
+                      notes={notes}
+                      isLoading={isLoadingVault}
+                      t={t}
+                      onSaveNote={handleSaveNote}
+                      onDeleteNote={handleDeleteNote}
+                      onNotify={showToast}
+                    />
+                    {/* Centered 300x250 Adsterra Display Slot */}
+                    <AdsterraBannerSlot t={t} />
+                  </div>
+                )}
+
+                {activeTab === 'backup' && (
+                  <BackupTab
+                    sessionPin={sessionPin}
+                    gallery={activeGallery}
+                    notes={notes}
+                    lastBackupAt={lastBackupAt}
+                    t={t}
+                    onBackupExported={handleBackupExported}
+                    onRestoreMerge={handleRestoreMerge}
+                    onNotify={showToast}
+                    onBeforeFilePicker={handleBeforeFilePicker}
+                  />
+                )}
+
+                {activeTab === 'settings' && (
+                  <SettingsTab
+                    settings={settings}
+                    hasPinRecord={!!pinRecord}
+                    hasDecoyPin={!!decoyPinRecord}
+                    t={t}
+                    onUpdateSettings={handleUpdateSettings}
+                    onResetPasscode={handleResetPasscode}
+                    onResetPinToDefault={handleResetPinToDefault}
+                    onSaveDecoyPin={handleSaveDecoyPin}
+                    onClearDecoyPin={handleClearDecoyPin}
+                    onLockVault={lockVault}
+                    onNotify={showToast}
+                  />
+                )}
+              </div>
+            </main>
           </div>
         </div>
-      </header>
 
-      {/* Smoothly Scrollable Workspace Above Fixed Bottom Nav */}
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        <div className="mx-auto flex min-h-full w-full max-w-4xl gap-3 px-2 sm:px-4 pt-1 pb-12 lg:pb-3">
-        {/* Desktop Navigation Rail */}
-        <aside className="hidden lg:flex lg:w-48 lg:shrink-0 lg:flex-col lg:justify-between">
-          <nav aria-label="Vault navigation" className="space-y-1">
+        {/* Sleek Floating Smoked-Glass Rounded-Square Bottom Navigation Dock */}
+        <nav
+          aria-label="Mobile vault navigation"
+          className="pointer-events-none fixed inset-x-[10px] bottom-2 z-30 pb-safe lg:hidden"
+        >
+          <div className="pointer-events-auto relative mx-auto grid h-[76px] max-w-md grid-cols-4 items-center gap-1 rounded-2xl border border-white/15 border-t-white/30 bg-[rgba(10,12,18,0.86)] backdrop-blur-2xl px-2 py-2 shadow-[0_12px_36px_rgba(0,0,0,0.92),inset_0_1px_0_rgba(255,255,255,0.22)]">
             {navItems.map((item) => {
-              const Icon = item.icon;
               const active = activeTab === item.key;
               return (
                 <button
                   key={item.key}
                   type="button"
                   onClick={() => handleTabChange(item.key)}
-                  className={`flex h-8 w-full items-center gap-2 rounded-lg px-2.5 text-[11px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                  className={`relative flex h-[60px] min-w-0 flex-col items-center justify-center gap-1.5 rounded-xl px-1 transition-all duration-200 cursor-pointer group ${
                     active
-                      ? 'bg-blue-50/90 text-blue-600 border border-blue-200/80 backdrop-blur-md dark:bg-[#0F1626]/80 dark:text-blue-400 dark:border-[#24304D]/80'
-                      : 'text-slate-600 dark:text-[#94A3B8] hover:bg-slate-100/80 dark:hover:bg-[#0F1626]/55 hover:text-slate-900 dark:hover:text-[#EAF0FF]'
+                      ? 'bg-gradient-to-b from-white/[0.15] via-sky-400/[0.12] to-indigo-500/[0.16] border border-sky-400/55 shadow-[0_0_18px_rgba(56,189,248,0.28),inset_0_1px_0_rgba(255,255,255,0.28)]'
+                      : 'border border-transparent opacity-80 hover:opacity-100'
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>{item.label}</span>
+                  <Photorealistic3DIcon
+                    type={item.iconType}
+                    size={36}
+                    shape="lg"
+                    active={active}
+                  />
+                  <span
+                    className={`w-full text-center text-[11.5px] leading-none tracking-tight whitespace-nowrap truncate ${
+                      active
+                        ? 'font-bold text-white drop-shadow-[0_1px_4px_rgba(255,255,255,0.3)]'
+                        : 'font-medium text-slate-400'
+                    }`}
+                  >
+                    {item.label}
+                  </span>
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute bottom-[2px] left-1/2 -translate-x-1/2 h-[2.5px] w-7 rounded-full bg-gradient-to-r from-sky-300 via-white to-indigo-300 shadow-[0_0_8px_rgba(125,211,252,0.95)]"
+                    />
+                  )}
                 </button>
               );
             })}
-          </nav>
-
-          <div className="rounded-xl border border-slate-200/80 dark:border-[#24304D]/80 bg-white/82 dark:bg-[#0F1626]/78 backdrop-blur-md p-2 text-[10px] text-slate-500 dark:text-[#94A3B8] space-y-0.5 shadow-2xs">
-            <p className="font-bold text-slate-900 dark:text-[#EAF0FF]">{t.appTitle}</p>
-            <p className="font-mono tabular-nums">
-              {t.stats.mediaCount(activeGallery.length)} · {t.stats.notesCount(notes.length)}
-            </p>
-            <p className="font-mono tabular-nums">
-              {t.stats.storageLabel}: {formatByteSize(totalBytes)}
-            </p>
           </div>
-        </aside>
+        </nav>
 
-        {/* Scrollable Content Region */}
-        <main className="min-w-0 flex-1 flex flex-col space-y-1 overflow-x-hidden">
-          {/* Ultra-Slim Status Pill */}
-          <div className="flex shrink-0 items-center">
-            <div className="inline-flex items-center gap-1 rounded-full border border-emerald-200/80 dark:border-emerald-500/30 bg-emerald-50/80 dark:bg-emerald-500/15 backdrop-blur-md px-1.5 py-0.5 text-[9px] font-semibold text-emerald-800 dark:text-emerald-300 font-mono tabular-nums">
-              <ShieldCheck className="h-2.5 w-2.5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-              <span>{t.vaultStatusPill(totalItems)}</span>
-            </div>
-          </div>
+        {/* RR Tech Labs Hub Sheet */}
+        <HubSheet
+          isOpen={hubSheetOpen}
+          onClose={() => setHubSheetOpen(false)}
+          t={t}
+          onNotify={showToast}
+        />
 
+        {/* Offline Connectivity Indicator */}
+        <OfflineIndicator t={t} />
+
+        {/* Compact Toast Feedback */}
+        {toast && (
           <div
-            key={activeTab}
-            className={`flex-1 flex flex-col space-y-1 ${
-              slideDirection === 'right' ? 'animate-tab-right' : 'animate-tab-left'
-            }`}
+            role="status"
+            aria-live="polite"
+            className="fixed bottom-24 lg:bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-xl bg-blue-600 px-3.5 py-1.5 text-center text-xs font-semibold text-white shadow-2xl max-w-[90vw] whitespace-nowrap border border-white/20"
           >
-            {activeTab === 'gallery' && (
-              <GalleryTab
-                items={activeGallery}
-                trashedItems={trashedGallery}
-                isLoading={isLoadingVault}
-                t={t}
-                onAddMedia={handleAddMedia}
-                onMoveToTrash={handleMoveToTrash}
-                onRestoreFromTrash={handleRestoreFromTrash}
-                onPermanentDeleteMany={handlePermanentDeleteMedia}
-                onClearTrash={handleClearTrash}
-                onNotify={showToast}
-                onBeforeFilePicker={handleBeforeFilePicker}
-              />
-            )}
-
-            {activeTab === 'notes' && (
-              <div className="flex flex-1 flex-col justify-between gap-2">
-                <NotesTab
-                  notes={notes}
-                  isLoading={isLoadingVault}
-                  t={t}
-                  onSaveNote={handleSaveNote}
-                  onDeleteNote={handleDeleteNote}
-                  onNotify={showToast}
-                />
-                {/* Centered 300x250 Adsterra Display Slot Anchored Near Bottom Nav in Notes Tab */}
-                <AdsterraBannerSlot t={t} />
-              </div>
-            )}
-
-            {activeTab === 'backup' && (
-              <BackupTab
-                sessionPin={sessionPin}
-                gallery={activeGallery}
-                notes={notes}
-                lastBackupAt={lastBackupAt}
-                t={t}
-                onBackupExported={handleBackupExported}
-                onRestoreMerge={handleRestoreMerge}
-                onNotify={showToast}
-                onBeforeFilePicker={handleBeforeFilePicker}
-              />
-            )}
-
-            {activeTab === 'settings' && (
-              <SettingsTab
-                settings={settings}
-                hasPinRecord={!!pinRecord}
-                t={t}
-                onUpdateSettings={handleUpdateSettings}
-                onResetPasscode={handleResetPasscode}
-                onResetPinToDefault={handleResetPinToDefault}
-                onNotify={showToast}
-              />
-            )}
+            {toast}
           </div>
-        </main>
-        </div>
-      </div>
-
-      {/* Sleek Native Bottom Navigation Bar */}
-      <nav
-        aria-label="Mobile vault navigation"
-        className="fixed bottom-0 left-0 right-0 z-30 border-t border-slate-200/80 dark:border-[#24304D]/80 bg-white/88 dark:bg-[#090D16]/85 backdrop-blur-md pb-safe lg:hidden"
-      >
-        <div className="grid h-10.5 grid-cols-4 items-center">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active = activeTab === item.key;
-            return (
-              <button
-                key={item.key}
-                type="button"
-                onClick={() => handleTabChange(item.key)}
-                className={`flex h-full flex-col items-center justify-center gap-0.5 px-1 transition-colors cursor-pointer ${
-                  active
-                    ? 'text-blue-600 dark:text-blue-400'
-                    : 'text-slate-500 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-[#EAF0FF]'
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span className="text-[9.5px] font-semibold tracking-tight leading-none whitespace-nowrap">
-                  {item.label}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </nav>
-
-      {/* Offline Connectivity Indicator */}
-      <OfflineIndicator t={t} />
-
-      {/* Compact Toast Feedback */}
-      {toast && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed bottom-13 lg:bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-full bg-slate-900 dark:bg-blue-600 px-3 py-1 text-center text-[10.5px] font-semibold text-white shadow-xl max-w-[90vw] whitespace-nowrap"
-        >
-          {toast}
-        </div>
-      )}
+        )}
       </div>
     </div>
   );

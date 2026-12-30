@@ -27,12 +27,12 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-sm p-2.5 sm:p-4"
+      className="fixed inset-0 z-[90] flex items-center justify-center bg-black/75 p-3 sm:p-4"
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="confirm-dialog-title"
     >
-      <div className="w-full max-w-sm rounded-2xl border border-slate-200 dark:border-[#242E49] bg-white dark:bg-[#121829] p-3 sm:p-3.5 shadow-2xl">
+      <div className="w-full max-w-sm rounded-2xl border border-white/15 bg-[#0A0A0F] p-3.5 shadow-2xl text-white">
         <div className="flex items-start gap-2.5">
           <div
             className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${

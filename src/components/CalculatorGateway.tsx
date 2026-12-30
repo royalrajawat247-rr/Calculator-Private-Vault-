@@ -8,10 +8,11 @@ import { ConfirmDialog } from './ConfirmDialog';
 
 interface CalculatorGatewayProps {
   pinRecord: PinRecord | null;
+  decoyPinRecord: PinRecord | null;
   language: Language;
   t: TranslationDict;
   onToggleLanguage: () => void;
-  onUnlock: (pin: string) => void;
+  onUnlock: (pin: string, isDecoy?: boolean) => void;
   onSetupPin: (pin: string) => Promise<void> | void;
   onResetForgottenLock: () => Promise<void> | void;
 }
@@ -46,6 +47,7 @@ const KEYPAD: CalcKey[] = [
 
 export const CalculatorGateway: React.FC<CalculatorGatewayProps> = ({
   pinRecord,
+  decoyPinRecord,
   language,
   t,
   onToggleLanguage,
@@ -133,7 +135,7 @@ export const CalculatorGateway: React.FC<CalculatorGatewayProps> = ({
         if (isFirstTimeSetup) {
           void onSetupPin(pin);
         } else {
-          onUnlock(pin);
+          onUnlock(pin, false);
         }
       }, 110);
     },
@@ -165,16 +167,24 @@ export const CalculatorGateway: React.FC<CalculatorGatewayProps> = ({
 
       isVerifyingRef.current = true;
       try {
-        const matchesRecord =
+        const matchesMain =
           (await verifyPinRecord(candidatePin, pinRecord)) ||
           (Boolean(pinRecord.isDefaultPin) && candidatePin === '1234');
 
-        if (matchesRecord) {
+        const matchesDecoy = decoyPinRecord
+          ? await verifyPinRecord(candidatePin, decoyPinRecord)
+          : false;
+
+        if (matchesMain || matchesDecoy) {
           setFailCount(0);
           setEntry('');
           setLastExpression('');
           setStatusHint('');
-          triggerUnlockWithHaptics(candidatePin, false);
+          triggerHaptic([25, 20, 40]);
+          setUnlockingTransition(true);
+          window.setTimeout(() => {
+            onUnlock(candidatePin, matchesDecoy);
+          }, 110);
           return;
         }
 

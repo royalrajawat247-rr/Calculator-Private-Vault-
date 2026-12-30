@@ -7,6 +7,7 @@ import type {
 
 const KEYS = {
   PIN: 'rcv_pin_record_v2',
+  DECOY_PIN: 'rcv_decoy_pin_record_v2',
   GALLERY_LEGACY: 'rcv_gallery_v2',
   NOTES: 'rcv_notes_v2',
   SETTINGS: 'rcv_settings_v4',
@@ -48,6 +49,20 @@ export function clearStoredPinRecord(): void {
   }
 }
 
+export function getStoredDecoyPinRecord(): PinRecord | null {
+  return readJson<PinRecord | null>(KEYS.DECOY_PIN, null);
+}
+
+export function saveStoredDecoyPinRecord(record: PinRecord): boolean {
+  return writeJson(KEYS.DECOY_PIN, record);
+}
+
+export function clearStoredDecoyPinRecord(): void {
+  try {
+    localStorage.removeItem(KEYS.DECOY_PIN);
+  } catch {}
+}
+
 export function popLegacyLocalGallery(): GalleryItem[] {
   const legacy = readJson<GalleryItem[]>(KEYS.GALLERY_LEGACY, []);
   if (legacy.length > 0) {
@@ -72,10 +87,12 @@ export function saveStoredEncryptedNotes(items: EncryptedNoteRecord[]): boolean 
 }
 
 export function getStoredSettings(): VaultSettings {
-  const raw = readJson<{ theme?: string; language?: string; hapticFeedback?: boolean }>(
-    KEYS.SETTINGS,
-    {}
-  );
+  const raw = readJson<{
+    theme?: string;
+    language?: string;
+    hapticFeedback?: boolean;
+    neonGlowIntensity?: number;
+  }>(KEYS.SETTINGS, {});
   const rawTheme = raw.theme;
   const theme =
     rawTheme === 'cosmic' || rawTheme === 'emerald' || rawTheme === 'light'
@@ -85,7 +102,8 @@ export function getStoredSettings(): VaultSettings {
         : 'light';
   const language = raw.language === 'hi' ? 'hi' : 'en';
   const hapticFeedback = typeof raw.hapticFeedback === 'boolean' ? raw.hapticFeedback : true;
-  return { theme, language, hapticFeedback };
+  const neonGlowIntensity = typeof raw.neonGlowIntensity === 'number' ? raw.neonGlowIntensity : 160;
+  return { theme, language, hapticFeedback, neonGlowIntensity };
 }
 
 export function saveStoredSettings(settings: VaultSettings): boolean {

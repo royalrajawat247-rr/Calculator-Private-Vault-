@@ -1,10 +1,13 @@
 import React, { useRef, useState } from 'react';
-import { AlertCircle, Database, Download, ShieldCheck, Upload, X } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { AlertCircle, Database, X } from 'lucide-react';
 import type { DecryptedNote, GalleryItem } from '../types/vault';
 import type { TranslationDict } from '../i18n/translations';
 import { createEncryptedBackupJson, decryptBackupJson } from '../utils/crypto';
 import { dataUrlToBlob, serializeGalleryForBackup } from '../utils/mediaDb';
 import { formatByteSize, formatTodayDate } from '../utils/storage';
+import { triggerHaptic } from '../utils/haptics';
+import { Photorealistic3DIcon } from './Photorealistic3DIcon';
 
 interface BackupTabProps {
   sessionPin: string | null;
@@ -21,6 +24,18 @@ interface BackupTabProps {
   onNotify: (msg: string) => void;
   onBeforeFilePicker: () => void;
 }
+
+const SMOKED_CYAN_SLATE =
+  'relative overflow-hidden bg-gradient-to-br from-cyan-400/18 via-slate-700/25 to-[rgba(10,10,15,0.75)] backdrop-blur-md text-white border border-cyan-400/40 shadow-[inset_0_1px_1px_rgba(207,250,254,0.28),0_4px_16px_rgba(34,211,238,0.18)] hover:border-cyan-300/65 hover:from-cyan-400/24 active:scale-[0.98] transition-all btn-light-sweep';
+
+const SMOKED_LAVENDER_BLUE =
+  'relative overflow-hidden bg-gradient-to-br from-indigo-400/18 via-blue-500/12 to-[rgba(10,10,15,0.75)] backdrop-blur-md text-white border border-indigo-400/40 shadow-[inset_0_1px_1px_rgba(224,231,255,0.28),0_4px_16px_rgba(129,140,248,0.18)] hover:border-indigo-300/65 hover:from-indigo-400/24 active:scale-[0.98] transition-all btn-light-sweep';
+
+const GLOSSY_SAPPHIRE =
+  'relative overflow-hidden bg-gradient-to-b from-sky-400 via-blue-600 to-indigo-700 text-white border border-sky-300/40 shadow-[inset_0_1px_1px_rgba(255,255,255,0.58),0_6px_18px_rgba(59,130,246,0.38)] hover:brightness-110 active:scale-[0.98] btn-light-sweep';
+
+const GLOSSY_CHROME =
+  'relative overflow-hidden bg-gradient-to-b from-white/15 via-white/8 to-white/5 text-slate-100 border border-white/20 shadow-[inset_0_1px_1px_rgba(255,255,255,0.35),0_3px_10px_rgba(0,0,0,0.45)] hover:bg-white/15 active:scale-[0.98] btn-light-sweep';
 
 export const BackupTab: React.FC<BackupTabProps> = ({
   sessionPin,
@@ -43,6 +58,7 @@ export const BackupTab: React.FC<BackupTabProps> = ({
   const sizeText = formatByteSize(totalBytes);
 
   const handleExport = async () => {
+    triggerHaptic(12);
     if (!sessionPin) {
       onNotify(t.backup.pinNeededForBackup);
       return;
@@ -77,6 +93,7 @@ export const BackupTab: React.FC<BackupTabProps> = ({
   };
 
   const handleOpenRestorePicker = () => {
+    triggerHaptic(12);
     onBeforeFilePicker();
     fileInputRef.current?.click();
   };
@@ -143,49 +160,61 @@ export const BackupTab: React.FC<BackupTabProps> = ({
   };
 
   return (
-    <div className="space-y-1">
-      {/* Compact Unified Backup & Restore Action Card */}
-      <section className="rounded-xl border border-slate-200/80 dark:border-[#24304D]/80 bg-white/82 dark:bg-[#0F1626]/78 backdrop-blur-md p-2 shadow-2xs space-y-1">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 min-w-0">
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-blue-100 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400">
-              <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-            </span>
+    <div className="space-y-2.5 pb-24">
+      {/* AMOLED Smoked Glass Backup & Restore Action Card */}
+      <section className="rounded-2xl border border-white/10 bg-[rgba(10,10,15,0.56)] backdrop-blur-[10px] p-3 shadow-lg space-y-3 active-glow">
+        <div className="flex items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Photorealistic3DIcon type="backup" size={44} />
             <div className="min-w-0">
-              <h2 className="text-xs font-bold tracking-tight text-slate-900 dark:text-[#EAF0FF] leading-tight">
+              <h2 className="text-xs sm:text-sm font-bold tracking-tight bg-gradient-to-r from-emerald-300 via-sky-400 to-indigo-400 bg-clip-text text-transparent leading-tight truncate">
                 {t.backup.heading}
               </h2>
-              <p className="text-[9.5px] text-slate-500 dark:text-[#94A3B8] truncate leading-tight">
+              <p className="text-[11px] text-slate-400 truncate leading-tight">
                 {t.backup.subheading}
               </p>
             </div>
           </div>
 
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-blue-50 dark:bg-blue-500/15 border border-blue-200/80 dark:border-blue-500/30 px-1.5 py-0.5 font-mono tabular-nums text-[9px] font-semibold text-blue-700 dark:text-blue-300">
-            <Database className="h-2.5 w-2.5" aria-hidden="true" />
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-sky-500/15 border border-sky-500/30 px-2.5 py-0.5 font-mono tabular-nums text-[10px] font-semibold text-sky-300">
+            <Database className="h-3 w-3" aria-hidden="true" />
             <span>{sizeText}</span>
           </span>
         </div>
 
-        {/* Sleek Compact Action Buttons */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 sm:gap-1.5 pt-0.5">
+        {/* Refined Translucent Smoked-Glass Action Cards with 44x44 Multi-Pass 3D Studio Icons */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-0.5">
           <button
             type="button"
             onClick={() => void handleExport()}
             disabled={isExporting}
-            className="inline-flex h-8 w-full items-center justify-center gap-1 rounded-lg bg-blue-600 px-2.5 text-[11px] font-semibold text-white shadow-2xs hover:bg-blue-700 active:scale-[0.98] disabled:opacity-50 whitespace-nowrap cursor-pointer"
+            className={`flex w-full items-center gap-3 rounded-2xl p-2.5 text-left disabled:opacity-50 cursor-pointer group ${SMOKED_CYAN_SLATE}`}
           >
-            <Download className="h-3 w-3 shrink-0" aria-hidden="true" />
-            <span>{isExporting ? t.backup.exporting : t.backup.exportBtn}</span>
+            <Photorealistic3DIcon type="exportDb" size={44} />
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-bold text-cyan-100 leading-tight truncate">
+                {isExporting ? t.backup.exporting : t.backup.exportBtn}
+              </p>
+              <p className="text-[10px] text-slate-300/85 leading-tight truncate">
+                Save AES-256 encrypted JSON file
+              </p>
+            </div>
           </button>
 
           <button
             type="button"
             onClick={handleOpenRestorePicker}
-            className="inline-flex h-8 w-full items-center justify-center gap-1 rounded-lg border border-slate-200 dark:border-[#2B3757] bg-slate-50/90 dark:bg-[#161F33]/85 px-2.5 text-[11px] font-semibold text-slate-800 dark:text-[#EAF0FF] hover:bg-slate-100 dark:hover:bg-[#1E2A45] active:scale-[0.98] whitespace-nowrap cursor-pointer"
+            className={`flex w-full items-center gap-3 rounded-2xl p-2.5 text-left cursor-pointer group ${SMOKED_LAVENDER_BLUE}`}
           >
-            <Upload className="h-3 w-3 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />
-            <span>{t.backup.importBtn}</span>
+            <Photorealistic3DIcon type="restoreDb" size={44} />
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-bold text-indigo-100 leading-tight truncate">
+                {t.backup.importBtn}
+              </p>
+              <p className="text-[10px] text-slate-300/85 leading-tight truncate">
+                Decrypt &amp; merge vault bundle
+              </p>
+            </div>
           </button>
         </div>
 
@@ -197,90 +226,82 @@ export const BackupTab: React.FC<BackupTabProps> = ({
           className="hidden"
         />
 
-        {/* Compact Status & Backup Timestamp Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-1 pt-1 border-t border-slate-100 dark:border-[#1E2740] text-[9.5px] text-slate-500 dark:text-[#94A3B8]">
+        {/* Backup Timestamp & Storage Footer */}
+        <div className="flex flex-wrap items-center justify-between gap-1.5 pt-2 border-t border-white/10 text-[10px] text-slate-400">
           <span className="font-mono tabular-nums">
             {lastBackupAt
               ? `${t.backup.lastBackupPrefix}: ${new Date(lastBackupAt).toLocaleString()}`
               : t.backup.neverBackedUp}
           </span>
-          <span className="font-mono tabular-nums font-semibold text-emerald-600 dark:text-emerald-400">
+          <span className="font-mono tabular-nums font-semibold text-emerald-400">
             {t.backup.storageUsedText(sizeText, gallery.length + notes.length)}
           </span>
         </div>
       </section>
 
-      {/* Compact Safety Notice */}
-      <div className="flex items-start gap-1.5 rounded-xl border border-amber-200/80 dark:border-amber-500/30 bg-amber-50/75 dark:bg-amber-500/10 backdrop-blur-md px-2 py-1">
-        <AlertCircle
-          className="mt-0.5 h-3 w-3 shrink-0 text-amber-600 dark:text-amber-400"
-          aria-hidden="true"
-        />
-        <p className="text-[9.5px] leading-snug text-amber-900 dark:text-amber-100">
-          {t.backup.warningNotice}
-        </p>
+      {/* AMOLED Safety Notice */}
+      <div className="flex items-start gap-2 rounded-2xl border border-amber-500/30 bg-amber-500/10 backdrop-blur-[10px] px-3 py-2">
+        <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" aria-hidden="true" />
+        <p className="text-[11px] leading-snug text-amber-200">{t.backup.warningNotice}</p>
       </div>
 
-      {/* Restore Passcode Prompt Modal */}
-      {pendingBackupText !== null && (
-        <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/55 backdrop-blur-sm p-2.5 sm:p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="restore-pin-title"
-        >
-          <form
-            onSubmit={(e) => void handleConfirmRestore(e)}
-            className="w-full max-w-sm rounded-2xl border border-slate-200 dark:border-[#24304D] bg-white/95 dark:bg-[#101728]/95 backdrop-blur-xl p-3 sm:p-3.5 shadow-2xl"
+      {/* Portaled Restore Passcode Prompt Modal (Crisp dim backdrop, zero blur freeze) */}
+      {pendingBackupText !== null &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[90] flex items-center justify-center bg-black/75 p-3 sm:p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="restore-pin-title"
           >
-            <div className="flex items-center justify-between gap-2">
-              <h3
-                id="restore-pin-title"
-                className="text-xs sm:text-sm font-bold text-slate-900 dark:text-[#EAF0FF]"
-              >
-                {t.backup.restoreModalTitle}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setPendingBackupText(null)}
-                className="flex h-7.5 w-7.5 items-center justify-center rounded-lg text-slate-500 dark:text-[#94A3B8] hover:bg-slate-100 dark:hover:bg-[#1A2238] cursor-pointer"
-                aria-label={t.common.close}
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <p className="mt-1 text-[11px] text-slate-500 dark:text-[#94A3B8]">
-              {t.backup.restoreModalBody}
-            </p>
-            <input
-              type="password"
-              inputMode="numeric"
-              maxLength={4}
-              value={restorePin}
-              onChange={(e) => setRestorePin(e.target.value.replace(/\D/g, '').slice(0, 4))}
-              placeholder={t.backup.restorePinPlaceholder}
-              autoFocus
-              className="mt-2 h-9 w-full rounded-lg border border-slate-200 dark:border-[#242E49] bg-slate-50 dark:bg-[#1A2238] px-3 text-center font-mono text-sm tracking-[0.45em] text-slate-900 dark:text-[#EAF0FF] placeholder:tracking-normal placeholder:text-xs placeholder-slate-400 focus:border-blue-600 focus:outline-none"
-            />
-            <div className="mt-2.5 flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setPendingBackupText(null)}
-                className="h-8.5 flex-1 rounded-lg border border-slate-200 dark:border-[#242E49] bg-slate-100 dark:bg-[#1A2238] px-3 text-xs font-semibold text-slate-700 dark:text-[#EAF0FF] hover:bg-slate-200 whitespace-nowrap cursor-pointer"
-              >
-                {t.common.cancel}
-              </button>
-              <button
-                type="submit"
-                disabled={isRestoring || restorePin.length !== 4}
-                className="h-8.5 flex-1 rounded-lg bg-blue-600 px-3 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50 whitespace-nowrap cursor-pointer"
-              >
-                {t.backup.restoreConfirmBtn}
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
+            <form
+              onSubmit={(e) => void handleConfirmRestore(e)}
+              className="w-full max-w-sm rounded-[24px] border border-white/15 bg-[#0A0A0F] p-4 shadow-2xl text-white"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <h3 id="restore-pin-title" className="text-sm font-bold text-white">
+                  {t.backup.restoreModalTitle}
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setPendingBackupText(null)}
+                  className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/10 text-slate-300 hover:bg-white/20 cursor-pointer"
+                  aria-label={t.common.close}
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <p className="mt-1 text-[11px] text-slate-400">{t.backup.restoreModalBody}</p>
+              <input
+                type="password"
+                inputMode="numeric"
+                maxLength={4}
+                value={restorePin}
+                onChange={(e) => setRestorePin(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                placeholder={t.backup.restorePinPlaceholder}
+                autoFocus
+                className="mt-2.5 h-10 w-full rounded-xl border border-white/15 bg-black px-3 text-center font-mono text-base tracking-[0.45em] text-white placeholder:tracking-normal placeholder:text-xs placeholder-slate-500 focus:border-blue-500 focus:outline-none"
+              />
+              <div className="mt-3 flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPendingBackupText(null)}
+                  className={`h-9 flex-1 rounded-xl px-3 text-xs font-semibold whitespace-nowrap cursor-pointer ${GLOSSY_CHROME}`}
+                >
+                  {t.common.cancel}
+                </button>
+                <button
+                  type="submit"
+                  disabled={isRestoring || restorePin.length !== 4}
+                  className={`h-9 flex-1 rounded-xl px-3 text-xs font-semibold disabled:opacity-50 whitespace-nowrap cursor-pointer ${GLOSSY_SAPPHIRE}`}
+                >
+                  {t.backup.restoreConfirmBtn}
+                </button>
+              </div>
+            </form>
+          </div>,
+          document.body
+        )}
     </div>
   );
 };

@@ -11,9 +11,6 @@ import {
   Download,
   FileText,
   Film,
-  FolderLock,
-  Image as ImageIcon,
-  ImagePlus,
   Play,
   Plus,
   RotateCcw,
@@ -32,6 +29,7 @@ import {
 } from '../utils/storage';
 import { triggerHaptic } from '../utils/haptics';
 import { ConfirmDialog } from './ConfirmDialog';
+import { Photorealistic3DIcon } from './Photorealistic3DIcon';
 
 type GallerySortOrder = 'newest' | 'oldest' | 'size-desc' | 'size-asc';
 type GalleryFolder = 'library' | 'trash';
@@ -405,18 +403,16 @@ export const GalleryTab: React.FC<GalleryTabProps> = ({
 
   return (
     <div className="space-y-1">
-      {/* Compact Native Card Header (Warm Gold/Amber Accent) */}
-      <div className="rounded-xl border border-slate-200/80 dark:border-[#24304D]/80 bg-white/82 dark:bg-[#0F1626]/78 backdrop-blur-md p-2 shadow-2xs">
+      {/* Compact Native Card Header (AMOLED Smoked Glass & Glossy Jewel Import Button) */}
+      <div className="rounded-2xl border border-white/10 bg-[rgba(10,10,15,0.56)] backdrop-blur-[10px] p-2.5 shadow-lg active-glow">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 min-w-0">
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400">
-              <ImagePlus className="h-3 w-3" aria-hidden="true" />
-            </span>
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Photorealistic3DIcon type="gallery" size={44} />
             <div className="min-w-0">
-              <h2 className="text-xs font-bold tracking-tight text-slate-900 dark:text-[#EAF0FF] leading-tight">
+              <h2 className="text-xs sm:text-sm font-bold tracking-tight bg-gradient-to-r from-amber-300 via-sky-400 to-indigo-400 bg-clip-text text-transparent leading-tight truncate">
                 {t.gallery.heading}
               </h2>
-              <p className="truncate text-[9.5px] text-slate-500 dark:text-[#94A3B8] leading-tight">
+              <p className="truncate text-[10px] text-slate-400 leading-tight">
                 {t.gallery.subheading}
               </p>
             </div>
@@ -426,10 +422,14 @@ export const GalleryTab: React.FC<GalleryTabProps> = ({
             type="button"
             onClick={() => handleOpenPicker()}
             disabled={isImporting}
-            className="inline-flex h-7.5 shrink-0 items-center justify-center gap-1 rounded-lg bg-amber-400 px-2.5 text-[11px] font-bold text-slate-950 shadow-2xs transition-transform hover:bg-amber-500 active:scale-95 disabled:opacity-50 whitespace-nowrap cursor-pointer"
+            className="relative overflow-hidden inline-flex h-7.5 shrink-0 items-center justify-center gap-1 rounded-lg bg-gradient-to-b from-[#FFE066] via-[#F59E0B] to-[#B45309] border border-amber-200/75 px-2.5 text-[11px] font-bold text-slate-950 shadow-[inset_0_1px_1px_rgba(255,255,255,0.8),inset_0_-1px_2px_rgba(120,53,15,0.65),0_3px_10px_rgba(245,158,11,0.38)] transition-transform active:scale-95 disabled:opacity-50 whitespace-nowrap cursor-pointer btn-light-sweep"
           >
-            <Plus className="h-3 w-3 stroke-[2.5]" aria-hidden="true" />
-            <span>{isImporting ? t.gallery.importing : t.gallery.importBtn}</span>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0.5 top-[1px] h-[44%] rounded-t-[6px] bg-gradient-to-b from-white/65 via-white/20 to-transparent"
+            />
+            <Plus className="relative z-10 h-3 w-3 stroke-[2.6]" aria-hidden="true" />
+            <span className="relative z-10">{isImporting ? t.gallery.importing : t.gallery.importBtn}</span>
           </button>
         </div>
 
@@ -638,10 +638,8 @@ export const GalleryTab: React.FC<GalleryTabProps> = ({
         </div>
       ) : sortedItems.length === 0 ? (
         folder === 'trash' ? (
-          <div className="flex items-center gap-2 rounded-xl border border-slate-200/80 dark:border-[#24304D]/80 bg-white/82 dark:bg-[#0F1626]/78 backdrop-blur-md p-2 shadow-2xs">
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400">
-              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-            </div>
+          <div className="flex items-center gap-2.5 rounded-2xl border border-white/10 bg-[rgba(10,10,15,0.56)] backdrop-blur-[10px] p-2.5 shadow-lg">
+            <Photorealistic3DIcon type="trashEmpty" size={40} />
             <div className="min-w-0">
               <h3 className="text-[11px] font-bold text-slate-900 dark:text-[#EAF0FF]">
                 {t.gallery.emptyTrashTitle}
@@ -652,36 +650,34 @@ export const GalleryTab: React.FC<GalleryTabProps> = ({
             </div>
           </div>
         ) : (
-          <div className="rounded-xl border border-slate-200/80 dark:border-[#24304D]/80 bg-white/82 dark:bg-[#0F1626]/78 backdrop-blur-md p-2 shadow-2xs space-y-1">
+          <div className="rounded-2xl border border-white/10 bg-[rgba(10,10,15,0.56)] backdrop-blur-[10px] p-2.5 shadow-lg space-y-2 active-glow">
             <div className="flex items-center justify-between gap-2 px-0.5">
               <div className="min-w-0">
-                <h3 className="text-[11px] font-bold text-slate-900 dark:text-[#EAF0FF]">
+                <h3 className="text-xs font-bold bg-gradient-to-r from-amber-300 via-sky-400 to-emerald-400 bg-clip-text text-transparent">
                   {t.gallery.emptyTitle}
                 </h3>
-                <p className="text-[9.5px] text-slate-500 dark:text-[#94A3B8] truncate">
+                <p className="text-[10px] text-slate-400 truncate">
                   {t.gallery.emptyBody}
                 </p>
               </div>
-              <span className="shrink-0 rounded-full bg-amber-50 dark:bg-amber-500/15 border border-amber-200/70 dark:border-amber-500/30 px-1.5 py-0.5 text-[9px] font-semibold text-amber-700 dark:text-amber-300">
+              <span className="shrink-0 rounded-full bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 text-[9.5px] font-semibold text-amber-300">
                 IndexedDB
               </span>
             </div>
 
-            {/* Crisp 2-Column Native Action Grid */}
-            <div className="grid grid-cols-2 gap-1 sm:gap-1.5">
+            {/* Crisp 2-Column Native Action Grid with Multi-Pass 3D Studio Icons */}
+            <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => handleOpenPicker('image/*')}
-                className="flex items-center gap-1.5 rounded-lg border border-amber-200/75 dark:border-amber-500/25 bg-amber-50/75 dark:bg-amber-500/10 p-1.5 text-left transition-all hover:bg-amber-100/75 dark:hover:bg-amber-500/18 active:scale-[0.97] cursor-pointer"
+                className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] p-2 text-left transition-all hover:bg-white/[0.07] active:scale-[0.97] cursor-pointer group active-glow"
               >
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-amber-400/25 dark:bg-amber-400/20 text-amber-700 dark:text-amber-300">
-                  <ImageIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                </span>
+                <Photorealistic3DIcon type="importPhotos" size={44} />
                 <div className="min-w-0">
-                  <p className="truncate text-[11px] font-bold text-slate-900 dark:text-[#EAF0FF] leading-tight">
+                  <p className="truncate text-[11px] font-bold text-white leading-tight">
                     {t.gallery.quickPhotos}
                   </p>
-                  <p className="mt-0.5 truncate text-[9px] font-medium text-slate-500 dark:text-[#94A3B8]">
+                  <p className="mt-0.5 truncate text-[9.5px] font-medium text-slate-400">
                     {t.gallery.quickPhotosSub}
                   </p>
                 </div>
@@ -690,16 +686,14 @@ export const GalleryTab: React.FC<GalleryTabProps> = ({
               <button
                 type="button"
                 onClick={() => handleOpenPicker('video/*')}
-                className="flex items-center gap-2 rounded-lg border border-blue-200/75 dark:border-blue-500/25 bg-blue-50/75 dark:bg-blue-500/10 p-1.5 text-left transition-all hover:bg-blue-100/75 dark:hover:bg-blue-500/18 active:scale-[0.97] cursor-pointer"
+                className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] p-2 text-left transition-all hover:bg-white/[0.07] active:scale-[0.97] cursor-pointer group active-glow"
               >
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-blue-500/15 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400">
-                  <Film className="h-3.5 w-3.5" aria-hidden="true" />
-                </span>
+                <Photorealistic3DIcon type="hideVideos" size={44} />
                 <div className="min-w-0">
-                  <p className="truncate text-[11px] font-bold text-slate-900 dark:text-[#EAF0FF] leading-tight">
+                  <p className="truncate text-[11px] font-bold text-white leading-tight">
                     {t.gallery.quickVideos}
                   </p>
-                  <p className="mt-0.5 truncate text-[9px] font-medium text-slate-500 dark:text-[#94A3B8]">
+                  <p className="mt-0.5 truncate text-[9.5px] font-medium text-slate-400">
                     {t.gallery.quickVideosSub}
                   </p>
                 </div>
@@ -708,16 +702,14 @@ export const GalleryTab: React.FC<GalleryTabProps> = ({
               <button
                 type="button"
                 onClick={() => handleOpenPicker('application/pdf,.pdf')}
-                className="flex items-center gap-2 rounded-lg border border-indigo-200/75 dark:border-indigo-500/25 bg-indigo-50/75 dark:bg-indigo-500/10 p-1.5 text-left transition-all hover:bg-indigo-100/75 dark:hover:bg-indigo-500/18 active:scale-[0.97] cursor-pointer"
+                className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] p-2 text-left transition-all hover:bg-white/[0.07] active:scale-[0.97] cursor-pointer group active-glow"
               >
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-indigo-500/15 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400">
-                  <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-                </span>
+                <Photorealistic3DIcon type="lockPdfs" size={44} />
                 <div className="min-w-0">
-                  <p className="truncate text-[11px] font-bold text-slate-900 dark:text-[#EAF0FF] leading-tight">
+                  <p className="truncate text-[11px] font-bold text-white leading-tight">
                     {t.gallery.quickPdfs}
                   </p>
-                  <p className="mt-0.5 truncate text-[9px] font-medium text-slate-500 dark:text-[#94A3B8]">
+                  <p className="mt-0.5 truncate text-[9.5px] font-medium text-slate-400">
                     {t.gallery.quickPdfsSub}
                   </p>
                 </div>
@@ -726,16 +718,14 @@ export const GalleryTab: React.FC<GalleryTabProps> = ({
               <button
                 type="button"
                 onClick={() => handleOpenPicker('image/*,video/*,application/pdf,.pdf')}
-                className="flex items-center gap-2 rounded-lg border border-emerald-200/75 dark:border-emerald-500/25 bg-emerald-50/75 dark:bg-emerald-500/10 p-1.5 text-left transition-all hover:bg-emerald-100/75 dark:hover:bg-emerald-500/18 active:scale-[0.97] cursor-pointer"
+                className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] p-2 text-left transition-all hover:bg-white/[0.07] active:scale-[0.97] cursor-pointer group active-glow"
               >
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400">
-                  <FolderLock className="h-3.5 w-3.5" aria-hidden="true" />
-                </span>
+                <Photorealistic3DIcon type="secureFolder" size={44} />
                 <div className="min-w-0">
-                  <p className="truncate text-[11px] font-bold text-slate-900 dark:text-[#EAF0FF] leading-tight">
+                  <p className="truncate text-[11px] font-bold text-white leading-tight">
                     {t.gallery.quickSecureFolder}
                   </p>
-                  <p className="mt-0.5 truncate text-[9px] font-medium text-slate-500 dark:text-[#94A3B8]">
+                  <p className="mt-0.5 truncate text-[9.5px] font-medium text-slate-400">
                     {t.gallery.quickSecureFolderSub}
                   </p>
                 </div>
@@ -750,8 +740,11 @@ export const GalleryTab: React.FC<GalleryTabProps> = ({
               {t.gallery.longPressHint}
             </p>
           )}
-          <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-1 sm:gap-1.5">
-            {sortedItems.map((media) => {
+          <div
+            key={`${folder}-${sortBy}`}
+            className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-1 sm:gap-1.5 transition-all duration-300"
+          >
+            {sortedItems.map((media, idx) => {
               const isSelected = selectedIds.has(media.id);
               const mediaUrl = objectUrlMap.get(media.id) || media.dataUrl || '';
 
@@ -759,6 +752,7 @@ export const GalleryTab: React.FC<GalleryTabProps> = ({
                 <button
                   key={media.id}
                   type="button"
+                  style={{ animationDelay: `${Math.min(idx * 35, 420)}ms` }}
                   onPointerDown={(e) => handlePointerDown(e, media.id)}
                   onPointerMove={handlePointerMove}
                   onPointerUp={clearLongPress}
@@ -767,7 +761,7 @@ export const GalleryTab: React.FC<GalleryTabProps> = ({
                     e.preventDefault();
                   }}
                   onClick={() => handleThumbnailClick(media)}
-                  className={`group relative aspect-square overflow-hidden rounded-xl border bg-slate-100 dark:bg-[#121829] select-none focus-visible:outline-2 focus-visible:outline-amber-500 cursor-pointer transition-all ${
+                  className={`group relative aspect-square overflow-hidden rounded-xl border bg-slate-100 dark:bg-[#121829] select-none focus-visible:outline-2 focus-visible:outline-amber-500 cursor-pointer transition-all animate-stagger-item ${
                     isSelected
                       ? 'border-amber-500 ring-2 ring-amber-500 scale-[0.96]'
                       : 'border-slate-200 dark:border-[#242E49] active:scale-[0.96]'
