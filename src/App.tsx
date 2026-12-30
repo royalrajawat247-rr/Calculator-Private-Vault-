@@ -49,6 +49,7 @@ import { ThemeOrb3D } from './components/ThemeOrb3D';
 import { Photorealistic3DIcon } from './components/Photorealistic3DIcon';
 import { HolographicBackdrop } from './components/HolographicBackdrop';
 import { triggerHaptic } from './utils/haptics';
+import { SplashScreen } from './components/SplashScreen';
 
 export function App() {
   const [pinRecord, setPinRecord] = useState<PinRecord | null>(() => getStoredPinRecord());
@@ -67,6 +68,21 @@ export function App() {
       return 0;
     }
   });
+
+  const [showSplash, setShowSplash] = useState(() => {
+    try {
+      return !sessionStorage.getItem('rcv_splashed');
+    } catch {
+      return true;
+    }
+  });
+
+  const handleSplashFinish = useCallback(() => {
+    setShowSplash(false);
+    try {
+      sessionStorage.setItem('rcv_splashed', '1');
+    } catch {}
+  }, []);
 
   const tabOrder: VaultTab[] = ['gallery', 'notes', 'backup', 'settings'];
 
@@ -450,10 +466,12 @@ export function App() {
   const totalBytes = activeGallery.reduce((sum, g) => sum + (g.sizeBytes || 0), 0);
 
   return (
-    <div
-      className="relative h-dvh overflow-hidden text-[#EAF0FF] flex flex-col bg-[#000000]"
-      style={{ '--neon-intensity': settings.neonGlowIntensity / 100 } as React.CSSProperties}
-    >
+    <>
+      {showSplash && <SplashScreen onFinish={handleSplashFinish} />}
+      <div
+        className="relative h-dvh overflow-hidden text-[#EAF0FF] flex flex-col bg-[#000000]"
+        style={{ '--neon-intensity': settings.neonGlowIntensity / 100 } as React.CSSProperties}
+      >
       <HolographicBackdrop theme={bgSceneIndex === 0 ? 'cosmic' : bgSceneIndex === 1 ? 'emerald' : 'light'} />
       <div className="relative z-10 flex h-dvh flex-col overflow-hidden">
         {/* Sleek Native Mobile App Header */}
@@ -690,6 +708,7 @@ export function App() {
         )}
       </div>
     </div>
+    </>
   );
 }
 
