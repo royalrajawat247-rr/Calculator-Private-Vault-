@@ -1,6 +1,6 @@
 export type Language = 'en' | 'hi';
 
-export type ThemeMode = 'light' | 'cosmic' | 'emerald';
+export type ThemeMode = 'cosmic' | 'emerald' | 'gold' | 'light';
 
 export type MediaKind = 'image' | 'video' | 'pdf';
 

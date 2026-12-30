@@ -5,6 +5,7 @@ import type { TranslationDict } from '../i18n/translations';
 import { safeEvaluateMath, verifyPinRecord } from '../utils/crypto';
 import { triggerHaptic } from '../utils/haptics';
 import { ConfirmDialog } from './ConfirmDialog';
+import { triggerNativeInstallPrompt } from '../hooks/usePWAInstall';
 
 interface CalculatorGatewayProps {
   pinRecord: PinRecord | null;
@@ -95,6 +96,43 @@ export const CalculatorGateway: React.FC<CalculatorGatewayProps> = ({
     const timer = window.setInterval(tick, 500);
     return () => window.clearInterval(timer);
   }, [lockedUntil]);
+
+  // Auto-trigger Chrome's native "Install App" prompt when entering the Calculator
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const isStandalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      (window.navigator as unknown as { standalone?: boolean }).standalone === true;
+
+    if (isStandalone || sessionStorage.getItem('rcv_install_prompt_attempted')) {
+      return;
+    }
+
+    const tryAutoPrompt = async () => {
+      if (sessionStorage.getItem('rcv_install_prompt_attempted')) return;
+      sessionStorage.setItem('rcv_install_prompt_attempted', '1');
+      await triggerNativeInstallPrompt();
+    };
+
+    // Auto-attempt when landing inside the calculator
+    const timer = window.setTimeout(() => {
+      void tryAutoPrompt();
+    }, 600);
+
+    // One-time first-pointer/touch user-gesture fallback on the calculator
+    const handleGestureFallback = () => {
+      void tryAutoPrompt();
+    };
+
+    window.addEventListener('pointerdown', handleGestureFallback, { once: true, capture: true });
+    window.addEventListener('touchstart', handleGestureFallback, { once: true, capture: true });
+
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('pointerdown', handleGestureFallback, { capture: true });
+      window.removeEventListener('touchstart', handleGestureFallback, { capture: true });
+    };
+  }, []);
 
   const formatExpr = (expr: string) =>
     expr.replace(/\*/g, '×').replace(/\//g, '÷').replace(/-/g, '−');

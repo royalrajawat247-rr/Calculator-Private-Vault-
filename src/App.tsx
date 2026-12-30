@@ -37,6 +37,7 @@ import {
   putMediaItems,
   updateMediaDeletedAt,
 } from './utils/mediaDb';
+import { mergeMediaList, mergeNotesList, type MergeStrategy } from './utils/syncUtils';
 import { CalculatorGateway } from './components/CalculatorGateway';
 import { GalleryTab } from './components/GalleryTab';
 import { NotesTab } from './components/NotesTab';
@@ -60,14 +61,27 @@ export function App() {
   const [activeTab, setActiveTab] = useState<VaultTab>('gallery');
   const [slideDirection, setSlideDirection] = useState<'left' | 'right'>('right');
   const [hubSheetOpen, setHubSheetOpen] = useState(false);
-  const [bgSceneIndex, setBgSceneIndex] = useState<number>(() => {
+  const THEME_KEYS: Array<'cosmic' | 'emerald' | 'gold'> = ['cosmic', 'emerald', 'gold'];
+  const THEME_NAMES = [
+    'Cosmic Brahmand 3D',
+    'Imperial Emerald 3D',
+    'Royal Obsidian Gold 3D',
+  ];
+  const THEME_COLORS = ['#05070e', '#02120b', '#0a0703'];
+
+  const [themeIndex, setThemeIndex] = useState<number>(() => {
     try {
-      const saved = localStorage.getItem('rcv_bg_scene_idx');
-      return saved ? parseInt(saved, 10) : 0;
+      const saved = localStorage.getItem('rcv_theme_idx');
+      if (saved !== null) return parseInt(saved, 10) % 3;
+      const legacyBg = localStorage.getItem('rcv_bg_scene_idx');
+      if (legacyBg !== null) return parseInt(legacyBg, 10) % 3;
+      return 0;
     } catch {
       return 0;
     }
   });
+
+  const activeTheme = THEME_KEYS[themeIndex] || 'cosmic';
 
   const [showSplash, setShowSplash] = useState(() => {
     try {
@@ -110,15 +124,21 @@ export function App() {
   const t = TRANSLATIONS[settings.language];
   const isUnlocked = sessionPin !== null;
 
-  // Sync Pure AMOLED Black theme on <html>
+  // Apply active theme globally on <html> and <body> and update theme-color meta tag
   useEffect(() => {
     document.documentElement.lang = settings.language === 'hi' ? 'hi' : 'en';
     document.documentElement.classList.add('dark');
+    document.documentElement.setAttribute('data-theme', activeTheme);
+    document.body.setAttribute('data-theme', activeTheme);
+    try {
+      localStorage.setItem('rcv_theme_idx', String(themeIndex));
+      localStorage.setItem('rcv_bg_scene_idx', String(themeIndex));
+    } catch {}
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', '#000000');
+      metaTheme.setAttribute('content', THEME_COLORS[themeIndex]);
     }
-  }, [settings.language]);
+  }, [settings.language, activeTheme, themeIndex]);
 
   const showToast = useCallback((message: string) => {
     setToast(message);
@@ -130,16 +150,12 @@ export function App() {
     }, 2200);
   }, []);
 
-  const handleCycleBgScene = useCallback(() => {
+  const handleCycleTheme = useCallback(() => {
     triggerHaptic(14);
-    const nextIdx = (bgSceneIndex + 1) % 3;
-    setBgSceneIndex(nextIdx);
-    try {
-      localStorage.setItem('rcv_bg_scene_idx', String(nextIdx));
-    } catch {}
-    const names = ['Rotating Brahmand (Cosmic 3D)', 'Emerald & Gold Falling Leaves', 'Cyber Grid 3D'];
-    showToast(`3D Scene: ${names[nextIdx]}`);
-  }, [bgSceneIndex, showToast]);
+    const nextIdx = (themeIndex + 1) % 3;
+    setThemeIndex(nextIdx);
+    showToast(`3D Theme: ${THEME_NAMES[nextIdx]}`);
+  }, [themeIndex, showToast]);
 
   const loadMediaDatabase = useCallback(async (): Promise<GalleryItem[]> => {
     const legacy = popLegacyLocalGallery();
@@ -328,23 +344,46 @@ export function App() {
   }, []);
 
   const handleRestoreMerge = useCallback(
-    async (restoredMedia: GalleryItem[], restoredNotes: DecryptedNote[], decryptPin?: string) => {
+    async (
+      restoredMedia: GalleryItem[],
+      restoredNotes: DecryptedNote[],
+      decryptPin?: string,
+      strategy: MergeStrategy = 'merge'
+    ) => {
       const activeKey = sessionPin || decryptPin || '1234';
 
-      const existingMediaIds = new Set(gallery.map((g) => g.id));
-      const newMedia = restoredMedia.filter((g) => g && g.id && !existingMediaIds.has(g.id));
-      if (newMedia.length > 0) {
-        await putMediaItems(newMedia);
-        setGallery((prev) => [...newMedia, ...prev]);
+      if (strategy === 'replace') {
+        const currentMedia = await getAllMediaItems();
+        if (currentMedia.length > 0) {
+          await deleteMediaItems(currentMedia.map((g) => g.id));
+        }
+        if (restoredMedia.length > 0) {
+          await putMediaItems(restoredMedia);
+        }
+        setGallery(restoredMedia);
+
+        const encryptedAll = await Promise.all(
+          restoredNotes.map((n) => encryptNoteRecord(activeKey, n))
+        );
+        saveStoredEncryptedNotes(encryptedAll);
+        setNotes(restoredNotes);
+        return;
       }
 
-      const existingNotesMap = new Map(notes.map((n) => [n.id, n]));
-      for (const note of restoredNotes) {
-        if (note && note.id) {
-          existingNotesMap.set(note.id, note);
-        }
+      // 'merge' strategy: deduplicate media & merge notes
+      const { merged: mergedMedia, addedCount: mediaAdded } = mergeMediaList(
+        gallery,
+        restoredMedia,
+        'merge'
+      );
+      void mediaAdded;
+      const newMedia = restoredMedia.filter((g) => g && g.id && !gallery.some((e) => e.id === g.id));
+      if (newMedia.length > 0) {
+        await putMediaItems(newMedia);
       }
-      const mergedNotes = Array.from(existingNotesMap.values());
+      setGallery(mergedMedia);
+
+      const { merged: mergedNotes } = mergeNotesList(notes, restoredNotes, 'merge');
       const encryptedAll = await Promise.all(
         mergedNotes.map((n) => encryptNoteRecord(activeKey, n))
       );
@@ -431,7 +470,8 @@ export function App() {
   if (!isUnlocked) {
     return (
       <>
-        <div className="fixed inset-0 bg-[#000000] z-0" />
+        {showSplash && <SplashScreen onFinish={handleSplashFinish} />}
+        <div className="fixed inset-0 bg-[var(--theme-bg)] z-0 transition-colors duration-300" />
         <div className="relative z-10">
           <CalculatorGateway
             pinRecord={pinRecord}
@@ -469,60 +509,66 @@ export function App() {
     <>
       {showSplash && <SplashScreen onFinish={handleSplashFinish} />}
       <div
-        className="relative h-dvh overflow-hidden text-[#EAF0FF] flex flex-col bg-[#000000]"
+        className="relative h-dvh overflow-hidden text-[#EAF0FF] flex flex-col bg-[var(--theme-bg)] transition-colors duration-300"
         style={{ '--neon-intensity': settings.neonGlowIntensity / 100 } as React.CSSProperties}
       >
-      <HolographicBackdrop theme={bgSceneIndex === 0 ? 'cosmic' : bgSceneIndex === 1 ? 'emerald' : 'light'} />
-      <div className="relative z-10 flex h-dvh flex-col overflow-hidden">
-        {/* Sleek Native Mobile App Header */}
-        <header className="shrink-0 z-30 h-11 border-b border-white/10 bg-[rgba(10,10,15,0.56)] backdrop-blur-[10px] pt-safe">
-          <div className="mx-auto flex h-full max-w-4xl items-center justify-between gap-2 px-3 sm:px-4">
-            {/* Top-Left: Clickable RR Tech Labs Hub Button with blinking orange dot */}
-            <button
-              type="button"
-              onClick={() => {
-                triggerHaptic(12);
-                setHubSheetOpen(true);
-              }}
-              className="flex items-center gap-2 rounded-xl px-1.5 py-1 text-left transition-transform active:scale-95 cursor-pointer min-w-0 group bg-white/5 hover:bg-white/10 border border-white/10 btn-light-sweep"
-              aria-label="Open RR Tech Labs Hub"
-            >
-              <div className="relative shrink-0">
-                <Photorealistic3DIcon type="rrVault" size={28} badgeText="RR" className="rounded-lg" />
-                <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-[#FF6B00] animate-ping" />
-                <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-[#FF6B00]" />
-              </div>
-              <div className="min-w-0 leading-none">
-                <h1 className="truncate text-xs font-bold tracking-tight text-white whitespace-nowrap">
-                  {t.vaultHeaderTitle}
-                </h1>
-                <p className="mt-0.5 truncate text-[9px] font-medium text-blue-400 whitespace-nowrap">
-                  by RR Tech Labs
-                </p>
-              </div>
-            </button>
-
-            {/* Top-Right: EN/हिंदी pill + 3D Theme Orb */}
-            <div className="flex items-center gap-2 shrink-0">
+        <HolographicBackdrop theme={activeTheme} />
+        <div className="relative z-10 flex h-dvh flex-col overflow-hidden">
+          {/* Sleek Native Mobile App Header */}
+          <header
+            className="shrink-0 z-30 h-11 border-b backdrop-blur-xl pt-safe transition-colors duration-300"
+            style={{
+              backgroundColor: 'var(--theme-header-bg)',
+              borderColor: 'var(--theme-header-border)',
+            }}
+          >
+            <div className="mx-auto flex h-full max-w-4xl items-center justify-between gap-2 px-3 sm:px-4">
+              {/* Top-Left: Clickable RR Tech Labs Hub Button with blinking orange dot */}
               <button
                 type="button"
-                onClick={handleToggleLanguage}
-                className="inline-flex h-7 items-center gap-1 rounded-xl border border-white/15 bg-white/10 px-2.5 text-[10.5px] font-semibold text-white hover:bg-white/20 active:scale-95 whitespace-nowrap cursor-pointer shadow-md btn-light-sweep"
-                aria-label="Toggle language"
+                onClick={() => {
+                  triggerHaptic(12);
+                  setHubSheetOpen(true);
+                }}
+                className="flex items-center gap-2 rounded-xl px-1.5 py-1 text-left transition-transform active:scale-95 cursor-pointer min-w-0 group bg-white/5 hover:bg-white/10 border border-white/10 btn-light-sweep"
+                aria-label="Open RR Tech Labs Hub"
               >
-                <span>{t.langToggleLabel}</span>
+                <div className="relative shrink-0">
+                  <Photorealistic3DIcon type="rrVault" size={28} badgeText="RR" className="rounded-lg" />
+                  <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-[#FF6B00] animate-ping" />
+                  <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-[#FF6B00]" />
+                </div>
+                <div className="min-w-0 leading-none">
+                  <h1 className="truncate text-xs font-bold tracking-tight text-white whitespace-nowrap">
+                    {t.vaultHeaderTitle}
+                  </h1>
+                  <p className="mt-0.5 truncate text-[9px] font-medium text-blue-400 whitespace-nowrap">
+                    by RR Tech Labs
+                  </p>
+                </div>
               </button>
 
-              <ThemeOrb3D
-                size={28}
-                onClick={handleCycleBgScene}
-              />
-            </div>
-          </div>
-        </header>
+              {/* Top-Right: EN/हिंदी pill + 3D Theme Orb */}
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleToggleLanguage}
+                  className="inline-flex h-7 items-center gap-1 rounded-xl border border-white/15 bg-white/10 px-2.5 text-[10.5px] font-semibold text-white hover:bg-white/20 active:scale-95 whitespace-nowrap cursor-pointer shadow-md btn-light-sweep"
+                  aria-label="Toggle language"
+                >
+                  <span>{t.langToggleLabel}</span>
+                </button>
 
-        {/* Scrollable Workspace Above Fixed Bottom Nav */}
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#000000]">
+                <ThemeOrb3D
+                  size={28}
+                  onClick={handleCycleTheme}
+                />
+              </div>
+            </div>
+          </header>
+
+          {/* Scrollable Workspace Above Fixed Bottom Nav */}
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <div className="mx-auto flex min-h-full w-full max-w-4xl gap-3 px-3 sm:px-4 pt-2 pb-24 lg:pb-4">
             {/* Desktop Navigation Rail */}
             <aside className="hidden lg:flex lg:w-48 lg:shrink-0 lg:flex-col lg:justify-between">
@@ -644,7 +690,13 @@ export function App() {
           aria-label="Mobile vault navigation"
           className="pointer-events-none fixed inset-x-[10px] bottom-2 z-30 pb-safe lg:hidden"
         >
-          <div className="pointer-events-auto relative mx-auto grid h-[76px] max-w-md grid-cols-4 items-center gap-1 rounded-2xl border border-white/15 border-t-white/30 bg-[rgba(10,12,18,0.86)] backdrop-blur-2xl px-2 py-2 shadow-[0_12px_36px_rgba(0,0,0,0.92),inset_0_1px_0_rgba(255,255,255,0.22)]">
+          <div
+            className="pointer-events-auto relative mx-auto grid h-[76px] max-w-md grid-cols-4 items-center gap-1 rounded-2xl border backdrop-blur-2xl px-2 py-2 shadow-[0_12px_36px_rgba(0,0,0,0.92),inset_0_1px_0_rgba(255,255,255,0.22)] transition-colors duration-300"
+            style={{
+              backgroundColor: 'var(--theme-dock-bg)',
+              borderColor: 'var(--theme-dock-border)',
+            }}
+          >
             {navItems.map((item) => {
               const active = activeTab === item.key;
               return (
@@ -654,9 +706,17 @@ export function App() {
                   onClick={() => handleTabChange(item.key)}
                   className={`relative flex h-[60px] min-w-0 flex-col items-center justify-center gap-1.5 rounded-xl px-1 transition-all duration-200 cursor-pointer group ${
                     active
-                      ? 'bg-gradient-to-b from-white/[0.15] via-sky-400/[0.12] to-indigo-500/[0.16] border border-sky-400/55 shadow-[0_0_18px_rgba(56,189,248,0.28),inset_0_1px_0_rgba(255,255,255,0.28)]'
+                      ? 'border shadow-md'
                       : 'border border-transparent opacity-80 hover:opacity-100'
                   }`}
+                  style={
+                    active
+                      ? {
+                          background: 'var(--theme-dock-active-bg)',
+                          borderColor: 'var(--theme-dock-active-border)',
+                        }
+                      : {}
+                  }
                 >
                   <Photorealistic3DIcon
                     type={item.iconType}
@@ -676,7 +736,8 @@ export function App() {
                   {active && (
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute bottom-[2px] left-1/2 -translate-x-1/2 h-[2.5px] w-7 rounded-full bg-gradient-to-r from-sky-300 via-white to-indigo-300 shadow-[0_0_8px_rgba(125,211,252,0.95)]"
+                      className="pointer-events-none absolute bottom-[2px] left-1/2 -translate-x-1/2 h-[2.5px] w-7 rounded-full shadow-[0_0_8px_rgba(255,255,255,0.7)]"
+                      style={{ background: 'var(--theme-dock-indicator)' }}
                     />
                   )}
                 </button>

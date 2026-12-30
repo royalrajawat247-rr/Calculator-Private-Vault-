@@ -150,10 +150,24 @@ function buildStaticBackdrop(
     octx.fillRect(0, 0, width, height);
   } else {
     const bgGrad = octx.createLinearGradient(0, 0, width, height);
-    bgGrad.addColorStop(0, '#F8FAFC');
-    bgGrad.addColorStop(0.55, '#FFFFFF');
-    bgGrad.addColorStop(1, '#EFF6FF');
+    bgGrad.addColorStop(0, '#0A0703');
+    bgGrad.addColorStop(0.55, '#160F05');
+    bgGrad.addColorStop(1, '#080502');
     octx.fillStyle = bgGrad;
+    octx.fillRect(0, 0, width, height);
+
+    const goldHalo = octx.createRadialGradient(
+      width * 0.5,
+      height * 0.38,
+      10,
+      width * 0.5,
+      height * 0.38,
+      Math.max(width, height) * 0.65
+    );
+    goldHalo.addColorStop(0, 'rgba(245, 158, 11, 0.16)');
+    goldHalo.addColorStop(0.6, 'rgba(217, 119, 6, 0.05)');
+    goldHalo.addColorStop(1, 'rgba(10, 7, 3, 0)');
+    octx.fillStyle = goldHalo;
     octx.fillRect(0, 0, width, height);
   }
 

@@ -7,14 +7,76 @@
 }
 
 @layer base {
-  html,
+  :root,
   body {
+    --theme-bg: #05070e;
+    --theme-header-bg: rgba(9, 13, 26, 0.78);
+    --theme-header-border: rgba(99, 102, 241, 0.3);
+    --theme-card-bg: rgba(13, 17, 34, 0.65);
+    --theme-card-border: rgba(99, 102, 241, 0.22);
+    --theme-accent: #38bdf8;
+    --theme-accent-glow: rgba(56, 189, 248, 0.35);
+    --theme-dock-bg: rgba(10, 14, 28, 0.88);
+    --theme-dock-border: rgba(99, 102, 241, 0.32);
+    --theme-dock-active-bg: linear-gradient(to bottom, rgba(255, 255, 255, 0.16), rgba(56, 189, 248, 0.15), rgba(99, 102, 241, 0.22));
+    --theme-dock-active-border: rgba(56, 189, 248, 0.65);
+    --theme-dock-indicator: linear-gradient(to right, #38bdf8, #ffffff, #818cf8);
     height: 100%;
     font-family: var(--font-sans);
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior-y: contain;
-    background-color: #000000;
+    background-color: var(--theme-bg);
     color: #eaf0ff;
+  }
+
+  :root[data-theme="cosmic"],
+  body[data-theme="cosmic"] {
+    --theme-bg: #05070e;
+    --theme-header-bg: rgba(9, 13, 26, 0.78);
+    --theme-header-border: rgba(99, 102, 241, 0.3);
+    --theme-card-bg: rgba(13, 17, 34, 0.65);
+    --theme-card-border: rgba(99, 102, 241, 0.22);
+    --theme-accent: #38bdf8;
+    --theme-accent-glow: rgba(56, 189, 248, 0.35);
+    --theme-dock-bg: rgba(10, 14, 28, 0.88);
+    --theme-dock-border: rgba(99, 102, 241, 0.32);
+    --theme-dock-active-bg: linear-gradient(to bottom, rgba(255, 255, 255, 0.16), rgba(56, 189, 248, 0.15), rgba(99, 102, 241, 0.22));
+    --theme-dock-active-border: rgba(56, 189, 248, 0.65);
+    --theme-dock-indicator: linear-gradient(to right, #38bdf8, #ffffff, #818cf8);
+  }
+
+  :root[data-theme="emerald"],
+  body[data-theme="emerald"] {
+    --theme-bg: #02120b;
+    --theme-header-bg: rgba(3, 24, 15, 0.8);
+    --theme-header-border: rgba(16, 185, 129, 0.35);
+    --theme-card-bg: rgba(5, 32, 21, 0.65);
+    --theme-card-border: rgba(16, 185, 129, 0.25);
+    --theme-accent: #10b981;
+    --theme-accent-glow: rgba(16, 185, 129, 0.45);
+    --theme-dock-bg: rgba(3, 22, 14, 0.9);
+    --theme-dock-border: rgba(16, 185, 129, 0.38);
+    --theme-dock-active-bg: linear-gradient(to bottom, rgba(255, 255, 255, 0.16), rgba(16, 185, 129, 0.18), rgba(5, 150, 105, 0.25));
+    --theme-dock-active-border: rgba(16, 185, 129, 0.7);
+    --theme-dock-indicator: linear-gradient(to right, #34d399, #ffffff, #10b981);
+  }
+
+  :root[data-theme="gold"],
+  body[data-theme="gold"],
+  :root[data-theme="light"],
+  body[data-theme="light"] {
+    --theme-bg: #0a0703;
+    --theme-header-bg: rgba(22, 15, 7, 0.82);
+    --theme-header-border: rgba(245, 158, 11, 0.35);
+    --theme-card-bg: rgba(28, 19, 9, 0.68);
+    --theme-card-border: rgba(245, 158, 11, 0.26);
+    --theme-accent: #f59e0b;
+    --theme-accent-glow: rgba(245, 158, 11, 0.45);
+    --theme-dock-bg: rgba(19, 13, 6, 0.92);
+    --theme-dock-border: rgba(245, 158, 11, 0.38);
+    --theme-dock-active-bg: linear-gradient(to bottom, rgba(255, 255, 255, 0.16), rgba(245, 158, 11, 0.2), rgba(217, 119, 6, 0.25));
+    --theme-dock-active-border: rgba(245, 158, 11, 0.7);
+    --theme-dock-indicator: linear-gradient(to right, #fbbf24, #ffffff, #f59e0b);
   }
 }
 

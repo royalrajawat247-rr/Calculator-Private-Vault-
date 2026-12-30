@@ -180,6 +180,25 @@ export interface TranslationDict {
     storageCardTitle: string;
     storageUsedText: (sizeText: string, itemCount: number) => string;
     pinNeededForBackup: string;
+    p2pHeading: string;
+    p2pSubheading: string;
+    p2pBadge: string;
+    p2pExportTokenBtn: string;
+    p2pImportTokenBtn: string;
+    p2pTokenModalTitle: string;
+    p2pTokenModalDesc: string;
+    p2pTokenCopyBtn: string;
+    p2pTokenCopiedToast: string;
+    p2pInputTokenPlaceholder: string;
+    p2pPasteTokenBtn: string;
+    mergeStrategyLabel: string;
+    mergeStrategyCombine: string;
+    mergeStrategyReplace: string;
+    mergeStrategyCombineDesc: string;
+    mergeStrategyReplaceDesc: string;
+    summaryMediaLabel: string;
+    summaryNotesLabel: string;
+    summarySizeLabel: string;
   };
   settings: {
     pageTitle: string;
@@ -454,6 +473,25 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       storageUsedText: (sizeText, itemCount) =>
         `${sizeText} stored in IndexedDB across ${itemCount} ${itemCount === 1 ? 'item' : 'items'}`,
       pinNeededForBackup: 'Configure a 4-digit PIN first to encrypt your JSON backup.',
+      p2pHeading: 'Encrypted P2P Device Sync',
+      p2pSubheading: 'Transfer vault bundles directly between phones or computers with zero cloud servers.',
+      p2pBadge: '100% Zero-Server P2P',
+      p2pExportTokenBtn: 'Export P2P Sync Token',
+      p2pImportTokenBtn: 'Import from Sync Token / File',
+      p2pTokenModalTitle: 'Encrypted P2P Sync Token',
+      p2pTokenModalDesc: 'Share or copy this armored encrypted payload to another device. It is secured with your 4-digit PIN.',
+      p2pTokenCopyBtn: 'Copy Sync Token',
+      p2pTokenCopiedToast: 'Encrypted sync token copied to clipboard!',
+      p2pInputTokenPlaceholder: 'Paste encrypted sync token or raw JSON payload here...',
+      p2pPasteTokenBtn: 'Paste from Clipboard',
+      mergeStrategyLabel: 'Sync Conflict Strategy',
+      mergeStrategyCombine: 'Smart Merge (Keep Both)',
+      mergeStrategyReplace: 'Full Replace (Overwrite)',
+      mergeStrategyCombineDesc: 'Deduplicates media and merges notes, updating newer revisions.',
+      mergeStrategyReplaceDesc: 'Completely replaces current vault with incoming sync payload.',
+      summaryMediaLabel: 'Media Files',
+      summaryNotesLabel: 'Encrypted Notes',
+      summarySizeLabel: 'Payload Size',
     },
     settings: {
       pageTitle: 'Settings',
@@ -745,6 +783,25 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       storageUsedText: (sizeText, itemCount) =>
         `IndexedDB में ${itemCount} आइटम में ${sizeText} संग्रहीत`,
       pinNeededForBackup: 'JSON बैकअप एन्क्रिप्ट करने के लिए पहले 4-अंकीय PIN सेट करें।',
+      p2pHeading: 'एन्क्रिप्टेड P2P डिवाइस सिंक',
+      p2pSubheading: 'बिना किसी क्लाउड सर्वर के सीधे फ़ोन या कंप्यूटर के बीच सुरक्षित वॉल्ट बंडल ट्रांसफ़र करें।',
+      p2pBadge: '100% ज़ीरो-सर्वर P2P',
+      p2pExportTokenBtn: 'P2P सिंक टोकन निर्यात करें',
+      p2pImportTokenBtn: 'सिंक टोकन / फ़ाइल से आयात करें',
+      p2pTokenModalTitle: 'एन्क्रिप्टेड P2P सिंक टोकन',
+      p2pTokenModalDesc: 'इस एन्क्रिप्टेड पेलोड को दूसरे डिवाइस पर कॉपी या साझा करें। यह आपके 4-अंकीय PIN से सुरक्षित है।',
+      p2pTokenCopyBtn: 'सिंक टोकन कॉपी करें',
+      p2pTokenCopiedToast: 'एन्क्रिप्टेड सिंक टोकन क्लिपबोर्ड में कॉपी हुआ!',
+      p2pInputTokenPlaceholder: 'यहाँ एन्क्रिप्टेड सिंक टोकन या कच्चा JSON पेस्ट करें...',
+      p2pPasteTokenBtn: 'क्लिपबोर्ड से पेस्ट करें',
+      mergeStrategyLabel: 'सिंक विरोध रणनीति',
+      mergeStrategyCombine: 'स्मार्ट मर्ज (दोनों रखें)',
+      mergeStrategyReplace: 'पूर्ण प्रतिस्थापन (ओवरराइट)',
+      mergeStrategyCombineDesc: 'मीडिया को डिडुप्लिकेट करता है और नए नोट्स को अपडेट करते हुए जोड़ता है।',
+      mergeStrategyReplaceDesc: 'मौजूदा वॉल्ट को पूरी तरह से आने वाले सिंक डेटा से बदल देता है।',
+      summaryMediaLabel: 'मीडिया फ़ाइलें',
+      summaryNotesLabel: 'एन्क्रिप्टेड नोट्स',
+      summarySizeLabel: 'पेलोड साइज़',
     },
     settings: {
       pageTitle: 'सेटिंग्स',

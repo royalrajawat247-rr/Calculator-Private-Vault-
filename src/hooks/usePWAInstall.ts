@@ -32,6 +32,29 @@ function detectIOS(): boolean {
   return /iphone|ipad|ipod/.test(ua);
 }
 
+export function getDeferredPrompt(): BeforeInstallPromptEvent | null {
+  return globalDeferredPrompt;
+}
+
+export async function triggerNativeInstallPrompt(): Promise<InstallOutcome> {
+  if (detectStandalone() || globalIsInstalled || !globalDeferredPrompt) {
+    return 'unavailable';
+  }
+  try {
+    const promptEvent = globalDeferredPrompt;
+    await promptEvent.prompt();
+    const { outcome } = await promptEvent.userChoice;
+    if (outcome === 'accepted') {
+      globalIsInstalled = true;
+    }
+    globalDeferredPrompt = null;
+    notifyListeners();
+    return outcome;
+  } catch {
+    return 'unavailable';
+  }
+}
+
 if (typeof window !== 'undefined') {
   globalIsInstalled = detectStandalone();
 
