@@ -65,7 +65,7 @@ export default defineConfig({
             urlPattern: ({ url }) =>
               url.origin !== self.location.origin &&
               (url.pathname.includes('invoke.js') ||
-                /(?:highperformanceformat|profitablecpmrate|profitabledisplaynetwork|effectivegatecpm|adsterra|topcreativeformat)/i.test(
+                /(?:bicea\.org|highperformanceformat|profitablecpmrate|profitabledisplaynetwork|effectivegatecpm|adsterra|topcreativeformat)/i.test(
                   url.hostname
                 )),
             handler: 'NetworkOnly',
