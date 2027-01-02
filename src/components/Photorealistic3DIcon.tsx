@@ -138,6 +138,7 @@ function sliceGridIntoCache(gridKey: GridKey): Promise<void> {
 
   const promise = new Promise<void>((resolve) => {
     const img = new Image();
+    img.decoding = 'sync';
     img.crossOrigin = 'anonymous';
     img.onload = () => {
       try {
@@ -365,6 +366,8 @@ export const Photorealistic3DIcon: React.FC<Photorealistic3DIconProps> = ({
           width={size}
           height={size}
           alt={standalone?.alt || spec.alt}
+          loading="eager"
+          decoding="sync"
           referrerPolicy="no-referrer"
           draggable={false}
           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"

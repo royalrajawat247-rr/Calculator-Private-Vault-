@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import royalVaultEmblem from '../assets/images/royal_vault_gold_emblem_1798642977358.jpg';
 
 interface SplashScreenProps {
   onFinish: () => void;
@@ -53,8 +54,10 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onFinish }) => {
           <div className="absolute -inset-3 rounded-3xl bg-gradient-to-r from-amber-500/25 via-yellow-400/20 to-emerald-400/20 blur-2xl opacity-80 animate-pulse" />
           <div className="relative h-36 w-36 sm:h-44 sm:w-44 rounded-3xl overflow-hidden border border-amber-500/35 shadow-[0_16px_56px_rgba(0,0,0,0.95),0_0_36px_rgba(245,158,11,0.22)] bg-black">
             <img
-              src="/icon-512.png?v=3"
+              src={royalVaultEmblem}
               alt="Royal Vault 3D Emblem"
+              loading="eager"
+              decoding="sync"
               className="h-full w-full object-cover select-none"
             />
           </div>

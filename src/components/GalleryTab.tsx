@@ -807,7 +807,8 @@ export const GalleryTab: React.FC<GalleryTabProps> = ({
                       referrerPolicy="no-referrer"
                       draggable={false}
                       className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105 pointer-events-none"
-                      loading="lazy"
+                      loading="eager"
+                      decoding="sync"
                     />
                   )}
 
@@ -947,6 +948,8 @@ export const GalleryTab: React.FC<GalleryTabProps> = ({
                   key={activeItem.id}
                   src={activeUrl}
                   alt={activeItem.name}
+                  loading="eager"
+                  decoding="sync"
                   referrerPolicy="no-referrer"
                   draggable={false}
                   onDoubleClick={() => {
