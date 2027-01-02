@@ -301,13 +301,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
     setTicketDetails('');
   };
 
-  const faqList = [
-    ...t.settings.faqItems,
-    {
-      q: 'Terms & Disclaimer',
-      a: 'Royal Vault runs 100% locally on your device. Please keep an encrypted JSON backup before clearing browser storage, as lost passcodes cannot be recovered remotely.',
-    },
-  ];
+  const faqList = t.settings.faqItems;
 
   const toggleLegalSection = (key: string) => {
     triggerHaptic(8);
@@ -844,8 +838,8 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             >
               <Photorealistic3DIcon type={app.icon} size={48} />
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold text-white truncate">{app.name}</p>
-                <p className="text-[11px] text-slate-400 truncate">{app.desc}</p>
+                <p className="text-xs font-bold text-white leading-snug">{app.name}</p>
+                <p className="text-[11px] text-slate-400 leading-snug">{app.desc}</p>
               </div>
               <a
                 href={app.url}
@@ -871,8 +865,8 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                 >
                   <Photorealistic3DIcon type={item.icon} size={48} />
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-bold text-white truncate">{item.name}</p>
-                    <p className="text-[11px] text-slate-400 truncate">{item.desc}</p>
+                    <p className="text-xs font-bold text-white leading-snug">{item.name}</p>
+                    <p className="text-[11px] text-slate-400 leading-snug">{item.desc}</p>
                   </div>
                   <span className="shrink-0 rounded-full bg-gradient-to-r from-amber-500/20 via-orange-500/20 to-rose-500/20 border border-amber-400/35 px-2.5 py-0.5 text-[10px] font-bold text-amber-300 whitespace-nowrap">
                     Coming Soon
@@ -889,10 +883,10 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
         <div className="flex items-center gap-2.5 pb-2 border-b border-white/10">
           <Photorealistic3DIcon type="legalHub" size={44} />
           <div className="min-w-0 flex-1">
-            <h3 className="text-xs font-bold bg-gradient-to-r from-emerald-300 via-sky-300 to-violet-400 bg-clip-text text-transparent leading-tight truncate">
+            <h3 className="text-xs font-bold bg-gradient-to-r from-emerald-300 via-sky-300 to-violet-400 bg-clip-text text-transparent leading-snug">
               Legal, Trust &amp; Company Disclosure Hub
             </h3>
-            <p className="text-[11px] text-slate-400 leading-tight truncate">
+            <p className="text-[11px] text-slate-400 leading-snug">
               Privacy Policy, Terms, Disclaimer &amp; FAQs
             </p>
           </div>
@@ -909,10 +903,10 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             >
               <Photorealistic3DIcon type="privacy" size={44} />
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold text-white leading-tight truncate">
+                <p className="text-xs font-bold text-white leading-snug">
                   100% On-Device Privacy Policy
                 </p>
-                <p className="text-[11px] text-slate-400 leading-tight truncate">
+                <p className="text-[11px] text-slate-400 leading-snug">
                   Zero servers, zero tracking, AES-GCM local storage
                 </p>
               </div>
@@ -954,10 +948,10 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             >
               <Photorealistic3DIcon type="terms" size={44} />
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold text-white leading-tight truncate">
+                <p className="text-xs font-bold text-white leading-snug">
                   Terms &amp; Conditions
                 </p>
-                <p className="text-[11px] text-slate-400 leading-tight truncate">
+                <p className="text-[11px] text-slate-400 leading-snug">
                   Personal offline vault usage &amp; key ownership
                 </p>
               </div>
@@ -990,10 +984,10 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             >
               <Photorealistic3DIcon type="disclaimer" size={44} />
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold text-white leading-tight truncate">
+                <p className="text-xs font-bold text-white leading-snug">
                   Disclaimer
                 </p>
-                <p className="text-[11px] text-slate-400 leading-tight truncate">
+                <p className="text-[11px] text-slate-400 leading-snug">
                   Backup notice &amp; browser storage clearance warning
                 </p>
               </div>
@@ -1025,11 +1019,11 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             >
               <Photorealistic3DIcon type="dataSafety" size={44} />
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold text-white leading-tight truncate">
+                <p className="text-xs font-bold text-white leading-snug">
                   Data Safety &amp; Clear Local Data
                 </p>
-                <p className="text-[11px] text-slate-400 leading-tight truncate">
-                  AES-256 on-device encryption &amp; local storage control
+                <p className="text-[11px] text-slate-400 leading-snug">
+                  Local IndexedDB Blobs, AES-256-GCM notes &amp; storage control
                 </p>
               </div>
               <span
@@ -1044,7 +1038,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             {openLegalKey === 'dataSafety' && (
               <div className="mt-2 pt-2 border-t border-white/10 text-[11px] leading-relaxed text-slate-300 space-y-1.5">
                 <p>
-                  All hidden photos, videos, PDFs, notes, and PIN hashes stay strictly inside your device&apos;s encrypted IndexedDB &amp; localStorage. Nothing is uploaded to external servers.
+                  Photos, videos, and PDFs are stored locally as Blobs in your device&apos;s IndexedDB without lag, while secret notes use AES-256-GCM encryption and PIN hashes stay in localStorage. Nothing is uploaded to external servers.
                 </p>
                 <p className="text-amber-300/90">
                   Tip: Always export an encrypted JSON backup in the Backup tab before clearing site data or uninstalling your browser.
@@ -1064,14 +1058,14 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
               <Photorealistic3DIcon type="aboutCompany" size={44} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
-                  <p className="text-xs font-bold text-white leading-tight truncate">
+                  <p className="text-xs font-bold text-white leading-snug">
                     About RR Tech Labs
                   </p>
                   <span className="shrink-0 rounded-full bg-sky-500/20 border border-sky-400/35 px-1.5 py-0.5 text-[9px] font-bold text-sky-300">
                     v3.0
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-400 leading-tight truncate">
+                <p className="text-[11px] text-slate-400 leading-snug">
                   Official website &amp; social links
                 </p>
               </div>
@@ -1157,10 +1151,10 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             >
               <Photorealistic3DIcon type="directSupport" size={44} />
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold text-white leading-tight truncate">
+                <p className="text-xs font-bold text-white leading-snug">
                   Direct Support &amp; Bug Report
                 </p>
-                <p className="text-[11px] text-slate-400 leading-tight truncate">
+                <p className="text-[11px] text-slate-400 leading-snug break-all">
                   {SUPPORT_EMAIL}
                 </p>
               </div>
@@ -1228,10 +1222,10 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             >
               <Photorealistic3DIcon type="faq" size={44} />
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold text-white leading-tight truncate">
+                <p className="text-xs font-bold text-white leading-snug">
                   FAQs
                 </p>
-                <p className="text-[11px] text-slate-400 leading-tight truncate">
+                <p className="text-[11px] text-slate-400 leading-snug">
                   Common questions about PINs, Decoy mode &amp; offline storage
                 </p>
               </div>

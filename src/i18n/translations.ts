@@ -287,7 +287,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
     brandSubtitle: 'RR Tech Labs',
     vaultHeaderTitle: 'Royal Vault',
     calcTitle: 'Calculator',
-    langToggleLabel: 'हिंदी/EN',
+    langToggleLabel: 'EN / हिंदी',
     lockNow: 'Lock',
     vaultStatusPill: (totalItems) =>
       `AES-256 Encrypted • ${totalItems} ${totalItems === 1 ? 'Item' : 'Items'} • Offline`,
@@ -571,6 +571,10 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
           q: 'How do I organize Secret Notes with tags?',
           a: 'Assign Work, Personal, Ideas, Passwords, or custom tags inside any note and filter directly from the Notes screen.',
         },
+        {
+          q: 'How do I export and restore an encrypted JSON backup?',
+          a: 'Open the Backup tab to export an encrypted .json backup or P2P sync token locked with your 4-digit PIN. To restore on any device, upload the file or paste the token, enter the same PIN, and choose Smart Merge or Full Replace.',
+        },
       ],
     },
     pwa: {
@@ -599,7 +603,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
     brandSubtitle: 'RR Tech Labs',
     vaultHeaderTitle: 'रॉयल वॉल्ट',
     calcTitle: 'कैलकुलेटर',
-    langToggleLabel: 'हिंदी/EN',
+    langToggleLabel: 'EN / हिंदी',
     lockNow: 'लॉक',
     vaultStatusPill: (totalItems) => `AES-256 एन्क्रिप्टेड • ${totalItems} आइटम • ऑफ़लाइन`,
     themes: {
@@ -879,6 +883,10 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
         {
           q: 'मैं टैग के साथ गुप्त नोट्स को कैसे व्यवस्थित करूँ?',
           a: 'किसी भी नोट में कार्य, व्यक्तिगत, विचार, पासवर्ड या कस्टम टैग जोड़ें और सीधे नोट्स स्क्रीन से फ़िल्टर करें।',
+        },
+        {
+          q: 'एन्क्रिप्टेड JSON बैकअप को एक्सपोर्ट और रिस्टोर कैसे करें?',
+          a: 'Backup टैब खोलें और अपने 4-अंकीय PIN से सुरक्षित एन्क्रिप्टेड .json बैकअप या P2P सिंक टोकन एक्सपोर्ट करें। रिस्टोर करने के लिए फ़ाइल अपलोड करें या टोकन पेस्ट करें, वही PIN दर्ज करें, और Smart Merge या Full Replace चुनें।',
         },
       ],
     },
